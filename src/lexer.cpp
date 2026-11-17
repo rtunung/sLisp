@@ -1,0 +1,191 @@
+#include "lexer.hpp"
+
+#include <format>
+
+namespace slisp {
+
+    std::string token_type_to_string(const TokenType type) noexcept {
+        switch (type) {
+            case TokenType::OPEN_PAREN: return "(";
+            case TokenType::CLOSE_PAREN: return ")";
+            case TokenType::QUOTE: return "\'";
+            case TokenType::STRING: return "String";
+            case TokenType::NUMBER: return "Number";
+            case TokenType::SYMBOL: return "Symbol";
+            case TokenType::DEFINE: return "define";
+            case TokenType::LAMBDA: return "lambda";
+            case TokenType::SET: return "set";
+            case TokenType::IF: return "if";
+            case TokenType::IF_ELSE: return "if-else";
+            case TokenType::WHILE: return "while";
+            case TokenType::DO: return "do";
+            case TokenType::SPF_QUOTE: return "quote";
+            case TokenType::END_OF_FILE: return "EOF";
+        }
+        return "Not a valid token";
+    }
+
+    std::string token_to_string(const Token &token) noexcept {
+        return std::format("Type: {}, Value: {}, Position: {}:{}",
+            token_type_to_string(token.type), token.value, token.position.line, token.position.column);
+    }
+
+    TokenType match_string_to_token_type(const std::string_view string) noexcept {
+        if (string == "do")
+            return TokenType::DO;
+        if (string == "define")
+            return TokenType::DEFINE;
+        if (string == "lambda")
+            return TokenType::LAMBDA;
+        if (string == "set")
+            return TokenType::SET;
+        if (string == "if")
+            return TokenType::IF;
+        if (string == "if-else")
+            return TokenType::IF_ELSE;
+        if (string == "while")
+            return TokenType::WHILE;
+        if (string == "quote")
+            return TokenType::QUOTE;
+
+        return TokenType::SYMBOL;
+    }
+
+    LexerError::LexerError(const std::string &message) noexcept : runtime_error(message) { }
+
+    Lexer::Lexer(const std::string_view input) : text(input), current_char_offset(0), current_position({1, 1}) {}
+
+    Token Lexer::next() {
+        // Skip White spaces
+        while (std::isspace(current_char()))
+            advance();
+
+        Token token{};
+
+        // Check EOF
+        if (current_char_offset >= text.length())
+            return make_token(TokenType::END_OF_FILE, "");
+
+        switch (current_char()) {
+            case '(':
+                token = make_token(TokenType::OPEN_PAREN, "");
+                advance();
+                break;
+            case ')':
+                token = make_token(TokenType::CLOSE_PAREN, "");
+                advance();
+                break;
+            case '\'':
+                token = make_token(TokenType::QUOTE, "\"" "'");
+                advance();
+                break;
+            case '"':
+                token = lex_string();
+                break;
+            default:
+                if (std::isdigit(current_char()) ||
+                    (current_char() == '-' && std::isdigit(peek_next_char()))) {
+                    token = lex_number();
+                } else {
+                    token = lex_symbol_spform();
+                }
+        }
+
+        return token;
+    }
+
+    char Lexer::current_char() const noexcept {
+        if (current_char_offset >= text.length())
+            return '\0';
+        return text[current_char_offset];
+    }
+
+    char Lexer::peek_next_char() const noexcept {
+        if (current_char_offset + 1 >= text.length())
+            return '\0';
+        return text[current_char_offset + 1];
+    }
+
+    void Lexer::advance() noexcept {
+        if (current_char_offset > text.length())
+            return;
+
+        if (current_char() == '\n') {
+            current_position.line++;
+            current_position.column = 1;
+        } else {
+            current_position.column++;
+        }
+
+        current_char_offset++;
+    }
+
+    Token Lexer::lex_symbol_spform() noexcept {
+        const size_t start_offset = current_char_offset;
+        const Position position = current_position;
+
+        while (!std::isspace(current_char()) && current_char() != '\0') {
+            advance();
+        }
+
+        const std::string_view value = text.substr(start_offset, current_char_offset - start_offset);
+        return make_token(match_string_to_token_type(value), value, position);
+    }
+
+    Token Lexer::lex_number() noexcept {
+        const size_t start_offset = current_char_offset;
+        const Position position = current_position;
+        if (current_char() == '-')
+            advance();
+
+        while (std::isdigit(current_char()))
+            advance();
+
+        const std::string_view value = text.substr(start_offset, current_char_offset - start_offset);
+        return make_token(TokenType::NUMBER, value, position);
+    }
+
+    Token Lexer::lex_string() {
+        const size_t start_offset = current_char_offset;
+        const Position position = current_position;
+
+        // Skip the "
+        advance();
+
+        while (current_char() != '"') {
+
+            // Check if we have reached if source ends before the string terminates
+            if (current_char() == '\0') {
+                const std::string message = std::format("Unexpected end of input, missing \" at {}:{}",
+                    current_position.line, current_position.column);
+                throw LexerError(message);
+            }
+
+            advance();
+
+            // Skip over escaped characters
+            if (current_char() == '\\')
+                advance();
+        }
+
+        // Skip the ending "
+        advance();
+
+        const std::string_view value = text.substr(start_offset, current_char_offset - start_offset);
+        return make_token(TokenType::STRING, value, position);
+    }
+
+    Token Lexer::make_token(const TokenType type, const std::string_view value) const noexcept {
+        return Token {
+            .type = type,
+            .value = value,
+            .position = current_position};
+    }
+
+    Token Lexer::make_token(const TokenType type, const std::string_view value, const Position position) noexcept {
+        return Token {
+            .type = type,
+            .value = value,
+            .position = position};
+    }
+}
