@@ -11,6 +11,8 @@ add_executable(sLisp src/main.cpp
         src/lexer.cpp
         src/lexer.hpp
         src/value.cpp
-        src/value.hpp)
+        src/value.hpp
+        src/parser.cpp
+        src/parser.hpp)
 
 target_link_libraries(sLisp PRIVATE PkgConfig::GMPXX)

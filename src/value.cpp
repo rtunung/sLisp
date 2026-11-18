@@ -65,7 +65,7 @@ namespace slisp {
                 && next->value.cons->car != nullptr
                 && next->value.cons->car->type != ValueType::CONS) {
 
-                return value_to_string(*cons->cdr);
+                return value_to_string(*next->value.cons->car);
             }
 
             ss << "'";
