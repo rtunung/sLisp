@@ -46,7 +46,7 @@ namespace slisp {
         if (string == "while")
             return TokenType::WHILE;
         if (string == "quote")
-            return TokenType::QUOTE;
+            return TokenType::SPF_QUOTE;
 
         return TokenType::SYMBOL;
     }
