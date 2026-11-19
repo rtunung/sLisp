@@ -11,9 +11,15 @@ namespace slisp {
     }
 
     Value* Environment::get_value(const std::string &symbol) {
-        if (const auto result = this->symbol_map.find(symbol); result != this->symbol_map.end()) {
-            return result->second;
+        const auto result = symbol_map.find(symbol);
+
+        if (result == symbol_map.end()) {
+            if (parent != nullptr) {
+                return parent->get_value(symbol);
+            }
+            return nullptr;
         }
-        return nullptr;
+
+        return result->second;
     }
 }

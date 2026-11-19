@@ -150,11 +150,12 @@ namespace slisp {
     }
 
     Token Lexer::lex_string() {
-        const size_t start_offset = current_char_offset;
         const Position position = current_position;
 
         // Skip the "
         advance();
+
+        const size_t start_offset = current_char_offset;
 
         while (current_char() != '"') {
 
@@ -172,10 +173,11 @@ namespace slisp {
                 advance();
         }
 
+        const std::string_view value = text.substr(start_offset, current_char_offset - start_offset);
+
         // Skip the ending "
         advance();
 
-        const std::string_view value = text.substr(start_offset, current_char_offset - start_offset);
         return make_token(TokenType::STRING, value, position);
     }
 
