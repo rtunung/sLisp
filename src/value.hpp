@@ -59,7 +59,7 @@ namespace slisp {
             ValueFunction *function;
         } value;
 
-        std::string to_string();
+        std::string to_string() const;
     };
 
     std::vector<Value*> gather_list_value(const Value *value);
@@ -75,6 +75,7 @@ namespace slisp {
     // Create Values
     Value* create_value_special(SpecialForm special);
     Value* create_value_number(std::string_view number_str);
+    Value* create_value_number(int number);
     Value* create_value_string(std::string_view string);
     Value* create_value_symbol(std::string_view symbol);
     Value* create_value_builtin_function(ValueFunction *function);

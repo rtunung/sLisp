@@ -2,7 +2,6 @@
 
 #include <cassert>
 #include <format>
-#include <iostream>
 #include <sstream>
 
 namespace slisp {
@@ -33,7 +32,7 @@ namespace slisp {
         all_values.push_back(this);
     }
 
-    std::string Value::to_string() {
+    std::string Value::to_string() const {
         switch (type) {
             case ValueType::NIL:
                 return "nil";
@@ -184,6 +183,13 @@ namespace slisp {
         number_str_buffer[number_str.size()] = '\0';
 
         val->value.number = new mpq_class(number_str_buffer.data(), 10);
+        return val;
+    }
+
+    Value * create_value_number(const int number) {
+        const auto val = new Value();
+        val->type = ValueType::NUMBER;
+        val->value.number = new mpq_class(number);
         return val;
     }
 

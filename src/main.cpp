@@ -1,6 +1,7 @@
 #include <iostream>
 #include <print>
 
+#include "builtin.hpp"
 #include "evaluation.hpp"
 #include "lexer.hpp"
 #include "value.hpp"
@@ -16,7 +17,9 @@ int main() {
     std::println("Exit with :q or ctrl+c");
     std::println("");
 
-    auto global_env = new Environment();
+    const auto global_env = new Environment();
+
+    register_math_operators(global_env);
 
     while (running) {
         std::cout << "> ";

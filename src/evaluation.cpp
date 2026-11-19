@@ -53,7 +53,7 @@ namespace slisp {
     Value* eval_cons(const Value *value, Environment *env) {
         assert(value->type == ValueType::CONS);
 
-        const auto head = value->value.cons->car;
+        const auto head = eval_value(value->value.cons->car, env);
         auto args = gather_list_value(value->value.cons->cdr);
 
         if (head->type == ValueType::SPECIAL_FORM) {
@@ -61,7 +61,8 @@ namespace slisp {
         }
 
         if (head->type == ValueType::BUILTIN_FUNCTION) {
-            throw EvaluationError("Builtin functions are not implemented yet");
+            eval_span(args, env);
+            return (*head->value.function)(args);
         }
 
         if (head->type == ValueType::CLOSURE) {
