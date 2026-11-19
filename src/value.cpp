@@ -60,16 +60,23 @@ namespace slisp {
         auto current_cons = cons;
 
         if (cons->car->type == ValueType::SPECIAL_FORM && cons->car->value.special_form == SpecialForm::QUOTE) {
-            const auto next = cons->cdr;
+            auto next = cons->cdr;
             if (next != nullptr && next->type == ValueType::CONS
-                && next->value.cons->car != nullptr
-                && next->value.cons->car->type != ValueType::CONS) {
+                && next->value.cons->car != nullptr) {
+                next = next->value.cons->car;
+                if (next->type == ValueType::SYMBOL) {
+                    ss << "'";
+                    ss << value_to_string(*next);
+                    return ss.str();
+                }
 
-                return value_to_string(*next->value.cons->car);
+                if ( next->type != ValueType::CONS) {
+                    return value_to_string(*next);
+                }
             }
 
             ss << "'";
-            current_cons = next->value.cons->car->value.cons;
+            current_cons = next->value.cons;
         }
 
         ss << "(";
