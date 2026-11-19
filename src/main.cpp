@@ -20,6 +20,7 @@ int main() {
     const auto global_env = new Environment();
 
     register_math_operators(global_env);
+    register_basic_io(global_env);
 
     while (running) {
         std::cout << "> ";

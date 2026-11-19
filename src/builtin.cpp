@@ -1,6 +1,7 @@
 #include "builtin.hpp"
 
 #include <format>
+#include <iostream>
 
 #include "evaluation.hpp"
 
@@ -88,4 +89,41 @@ namespace slisp {
         env->add_value("/", create_value_builtin_function(divide));
     }
 
+    void register_basic_io(Environment *env) {
+
+        auto *print = new ValueFunction([](const std::span<Value*> args) {
+            for (const auto &arg : args) {
+                if (arg->type == ValueType::STRING)
+                    std::cout << *arg->value.string;
+                else
+                    std::cout << arg->to_string();
+            }
+
+            return create_value_nil();
+        });
+        env->add_value("print", create_value_builtin_function(print));
+
+        auto *print_line = new ValueFunction([](const std::span<Value*> args) {
+            for (const auto &arg : args) {
+                if (arg->type == ValueType::STRING)
+                    std::cout << *arg->value.string;
+                else
+                    std::cout << arg->to_string();
+            }
+
+            std::cout << std::endl;
+
+            return create_value_nil();
+        });
+        env->add_value("println", create_value_builtin_function(print_line));
+
+        auto *read_line = new ValueFunction([](const std::span<Value*> args) {
+            std::string line;
+            std::getline(std::cin, line);
+
+            return create_value_string(line);
+        });
+        env->add_value("readln", create_value_builtin_function(read_line));
+
+    }
 }
