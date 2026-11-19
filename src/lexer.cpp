@@ -1,5 +1,6 @@
 #include "lexer.hpp"
 
+#include <algorithm>
 #include <format>
 
 namespace slisp {
@@ -86,8 +87,11 @@ namespace slisp {
                 if (std::isdigit(current_char()) ||
                     (current_char() == '-' && std::isdigit(peek_next_char()))) {
                     token = lex_number();
-                } else {
+                } else if (std::isalpha(current_char()) || is_allowed_symbol_char(current_char())) {
                     token = lex_symbol_spform();
+                } else {
+                    throw LexerError(std::format("Unexpected character '{}' at {}:{}",
+                        current_char(), current_position.line, current_position.column));
                 }
         }
 
@@ -124,7 +128,7 @@ namespace slisp {
         const size_t start_offset = current_char_offset;
         const Position position = current_position;
 
-        while (!std::isspace(current_char()) && current_char() != '\0') {
+        while (std::isalnum(current_char()) || is_allowed_symbol_char(current_char())) {
             advance();
         }
 
@@ -187,5 +191,10 @@ namespace slisp {
             .type = type,
             .value = value,
             .position = position};
+    }
+
+    bool Lexer::is_allowed_symbol_char(char chr) {
+        static constexpr char allowed[] = {'+', '-', '/', '*', '&', '$', '%', '_', '?'};
+        return std::ranges::any_of(allowed, [chr](const char c) { return c == chr; });
     }
 }

@@ -41,7 +41,7 @@ namespace slisp {
 
     TokenType match_string_to_token_type(std::string_view string) noexcept;
 
-    class LexerError : std::runtime_error {
+    class LexerError : public std::runtime_error {
     public:
         explicit LexerError(const std::string &message) noexcept;
     };
@@ -68,5 +68,7 @@ namespace slisp {
 
         Token make_token(TokenType type, std::string_view value) const noexcept;
         static Token make_token(TokenType type, std::string_view value, Position position) noexcept;
+
+        static bool is_allowed_symbol_char(char chr);
     };
 }

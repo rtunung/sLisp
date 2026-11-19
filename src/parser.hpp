@@ -5,7 +5,7 @@
 
 namespace slisp {
 
-    class ParserError : std::runtime_error {
+    class ParserError : public std::runtime_error {
     public:
         explicit ParserError(const std::string &message);
     };
