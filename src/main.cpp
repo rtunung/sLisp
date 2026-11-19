@@ -31,7 +31,7 @@ int main() {
         try {
             Value* val = parser.next();
             while (val != nullptr) {
-                std::cout << value_to_string(*val) << std::endl;
+                std::cout << val->to_string() << std::endl;
                 val = parser.next();
             }
         } catch (const std::runtime_error& e) {

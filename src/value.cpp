@@ -9,24 +9,24 @@ namespace slisp {
         all_values.push_back(this);
     }
 
-    std::string value_to_string(const Value &value) {
-        switch (value.type) {
+    std::string Value::to_string() {
+        switch (type) {
             case ValueType::NIL:
                 return "nil";
             case ValueType::SYMBOL:
-                return *value.value.string;
+                return *value.string;
             case ValueType::STRING:
-                return std::format("\"{}\"", *value.value.string);
+                return std::format("\"{}\"", *value.string);
             case ValueType::NUMBER:
-                return value.value.number->get_str();
+                return value.number->get_str();
             case ValueType::BUILTIN_FUNCTION:
-                return std::format("<builtin_function:{}>", reinterpret_cast<std::uint64_t>(value.value.function));
+                return std::format("<builtin_function:{}>", reinterpret_cast<std::uint64_t>(value.function));
             case ValueType::CLOSURE:
                 return "Not yet implemented";
             case ValueType::SPECIAL_FORM:
-                return special_form_to_string(value.value.special_form);
+                return special_form_to_string(value.special_form);
             case ValueType::CONS:
-                return cons_cells_to_string(value.value.cons);
+                return cons_cells_to_string(value.cons);
         }
         return "False Value Type";
     }
@@ -66,12 +66,12 @@ namespace slisp {
                 next = next->value.cons->car;
                 if (next->type == ValueType::SYMBOL) {
                     ss << "'";
-                    ss << value_to_string(*next);
+                    ss << next->to_string();
                     return ss.str();
                 }
 
                 if ( next->type != ValueType::CONS) {
-                    return value_to_string(*next);
+                    return next->to_string();
                 }
             }
 
@@ -89,7 +89,7 @@ namespace slisp {
             else
                 first = false;
 
-            ss << value_to_string(*current_cons->car);
+            ss << current_cons->car->to_string();
             const auto next_val = current_cons->cdr;
 
             if (next_val == nullptr || next_val->type == ValueType::NIL) {;

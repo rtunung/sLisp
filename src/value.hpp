@@ -57,9 +57,9 @@ namespace slisp {
             ValueFunction *function;
         } value;
 
+        std::string to_string();
     };
 
-    std::string value_to_string(const Value &value);
     std::string special_form_to_string(SpecialForm form);
     std::string cons_cells_to_string(const ConsCell *cons);
 
