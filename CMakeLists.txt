@@ -15,6 +15,8 @@ add_executable(sLisp src/main.cpp
         src/parser.cpp
         src/parser.hpp
         src/environment.cpp
-        src/environment.hpp)
+        src/environment.hpp
+        src/evaluation.cpp
+        src/evaluation.hpp)
 
 target_link_libraries(sLisp PRIVATE PkgConfig::GMPXX)

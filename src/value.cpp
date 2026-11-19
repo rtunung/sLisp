@@ -1,10 +1,34 @@
 #include "value.hpp"
 
+#include <cassert>
 #include <format>
 #include <iostream>
 #include <sstream>
 
 namespace slisp {
+    std::string type_to_string(const ValueType type) {
+        switch (type) {
+            case ValueType::SYMBOL:
+                return "Symbol";
+            case ValueType::STRING:
+                return "String";
+            case ValueType::BUILTIN_FUNCTION:
+                return "BuiltinFunction";
+            case ValueType::CLOSURE:
+                return "Closure";
+            case ValueType::SPECIAL_FORM:
+                return "SpecialForm";
+            case ValueType::CONS:
+                return "Cons";
+            case ValueType::NIL:
+                return "Nil";
+            case ValueType::NUMBER:
+                return "Number";
+        }
+
+        return "Undefined type";
+    }
+
     Value::Value() : marked(false), type(ValueType::NIL), value(0) {
         all_values.push_back(this);
     }
@@ -29,6 +53,18 @@ namespace slisp {
                 return cons_cells_to_string(value.cons);
         }
         return "False Value Type";
+    }
+
+    std::vector<Value *> gather_list_value(const Value *value) {
+        std::vector<Value *> values;
+        auto current_value = value;
+
+        while (current_value != nullptr && current_value->type == ValueType::CONS) {
+            values.push_back(current_value->value.cons->car);
+            current_value = current_value->value.cons->cdr;
+        }
+
+        return values;
     }
 
     std::string special_form_to_string(const SpecialForm form) {

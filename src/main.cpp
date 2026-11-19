@@ -1,6 +1,7 @@
 #include <iostream>
 #include <print>
 
+#include "evaluation.hpp"
 #include "lexer.hpp"
 #include "value.hpp"
 #include "parser.hpp"
@@ -15,6 +16,8 @@ int main() {
     std::println("Exit with :q or ctrl+c");
     std::println("");
 
+    auto global_env = new Environment();
+
     while (running) {
         std::cout << "> ";
         std::string line;
@@ -25,14 +28,11 @@ int main() {
             break;
         }
 
-        Lexer lexer{line};
-        Parser parser{lexer};
 
         try {
-            Value* val = parser.next();
-            while (val != nullptr) {
+            auto results = evaluate_string(line, global_env);
+            for (auto val : results) {
                 std::cout << val->to_string() << std::endl;
-                val = parser.next();
             }
         } catch (const std::runtime_error& e) {
             std::println("Error: {}", e.what());

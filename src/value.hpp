@@ -22,6 +22,8 @@ namespace slisp {
         NIL,
     };
 
+    std::string type_to_string(ValueType type);
+
     enum class SpecialForm {
         DEFINE,
         SET,
@@ -59,6 +61,8 @@ namespace slisp {
 
         std::string to_string();
     };
+
+    std::vector<Value*> gather_list_value(const Value *value);
 
     std::string special_form_to_string(SpecialForm form);
     std::string cons_cells_to_string(const ConsCell *cons);
