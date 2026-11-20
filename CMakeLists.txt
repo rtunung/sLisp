@@ -17,6 +17,7 @@ add_library(sLispLib
         src/vm/opcode.cpp
         src/vm/chunk.cpp
         src/vm/vm.cpp
+        src/compiler/compiler.cpp
 )
 
 target_include_directories(sLispLib PUBLIC

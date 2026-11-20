@@ -1,0 +1,18 @@
+#pragma once
+#include "parser/ast.hpp"
+#include "vm/chunk.hpp"
+
+namespace slisp {
+
+    class CompilerError : public std::runtime_error {
+        public:
+        explicit CompilerError(std::string const &message) : runtime_error(message) {};
+    };
+
+    Chunk compile(const AST &ast);
+
+    std::vector<uint8_t> compile_expression(const AST &expr, std::vector<Value*> &constants);
+    std::vector<uint8_t> compile_list(const AST &expr, std::vector<Value*> &constants);
+
+    std::uint8_t add_constant(Value* value, std::vector<Value*> &constants);
+}

@@ -1,6 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 
+#include "catch2/internal/catch_clara.hpp"
+#include "compiler/compiler.hpp"
+#include "parser/lexer.hpp"
+#include "parser/parser.hpp"
 #include "vm/vm.hpp"
 #include "vm/opcode.hpp"
 
@@ -25,4 +29,19 @@ TEST_CASE("addition", "[vm]") {
 
     REQUIRE(result->type == ValueType::Integer);
     CHECK(result->as.integer == 3);
+}
+
+TEST_CASE("addition integration", "[vm]") {
+    const Lexer lexer{"(+ 1 2 3)"};
+    Parser parser(lexer);
+    const auto ast = parser.next();
+
+    const auto chunk = compile(*ast);
+
+    VM vm;
+
+    const auto result = vm.run(chunk);
+
+    REQUIRE(result->type == ValueType::Integer);
+    CHECK(result->as.integer == 6);
 }

@@ -5,6 +5,9 @@ namespace slisp {
         switch (type) {
             case ValueType::Integer:
                 return std::to_string(as.integer);
+
+            default:
+                return "Not implemented";
         }
     }
 
