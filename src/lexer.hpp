@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <string>
+#include <vector>
 
 namespace slisp {
 
@@ -51,6 +52,8 @@ namespace slisp {
         explicit Lexer(std::string_view input);
 
         Token next();
+
+        std::vector<Token> lex_all();
 
     private:
         const std::string_view text;

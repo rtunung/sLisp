@@ -98,6 +98,19 @@ namespace slisp {
         return token;
     }
 
+    std::vector<Token> Lexer::lex_all() {
+        std::vector<Token> tokens;
+
+        Token token = next();
+        tokens.push_back(token);
+        while (token.type != TokenType::END_OF_FILE) {
+            token = next();
+            tokens.push_back(token);
+        }
+
+        return tokens;
+    }
+
     char Lexer::current_char() const noexcept {
         if (current_char_offset >= text.length())
             return '\0';

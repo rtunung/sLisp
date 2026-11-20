@@ -67,6 +67,11 @@ namespace slisp {
         auto *divide = new ValueFunction([](const std::span<Value*> args) {
             check_arg_types(args, ValueType::NUMBER);
 
+            for (const auto &arg : args) {
+                if (*arg->value.number == 0)
+                    throw EvaluationError("Division by zero");
+            }
+
             if (args.size() == 1) {
                 const auto result = create_value_number(1);
                 *result->value.number /= *args[0]->value.number;

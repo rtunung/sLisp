@@ -1,5 +1,88 @@
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("Test Test", "[test]") {
-    REQUIRE(1 == 1);
+#include "lexer.hpp"
+
+using namespace slisp;
+
+TEST_CASE("Numbers", "[lexer]") {
+    Lexer lexer{"321 -123 34"};
+
+    auto tokens = lexer.lex_all();
+
+    REQUIRE(tokens.size() == 4);
+    CHECK(tokens[0].type == TokenType::NUMBER);
+    CHECK(tokens[1].type == TokenType::NUMBER);
+    CHECK(tokens[2].type == TokenType::NUMBER);
+    CHECK(tokens[3].type == TokenType::END_OF_FILE);
+
+    CHECK(tokens[0].value == "321");
+    CHECK(tokens[1].value == "-123");
+    CHECK(tokens[2].value == "34");
+}
+
+TEST_CASE("strings", "[lexer]") {
+    Lexer lexer{R"("Hello World!\n" "\t Good Byte")"};
+    auto tokens = lexer.lex_all();
+
+    REQUIRE(tokens.size() == 3);
+    CHECK(tokens[0].type == TokenType::STRING);
+    CHECK(tokens[1].type == TokenType::STRING);
+    CHECK(tokens[2].type == TokenType::END_OF_FILE);
+
+    CHECK(tokens[0].value == R"(Hello World!\n)");
+    CHECK(tokens[1].value == R"(\t Good Byte)");
+}
+
+TEST_CASE("symbols", "[lexer]") {
+    Lexer lexer{"variable x + *"};
+    auto tokens = lexer.lex_all();
+
+    REQUIRE(tokens.size() == 5);
+    CHECK(tokens[0].type == TokenType::SYMBOL);
+    CHECK(tokens[1].type == TokenType::SYMBOL);
+    CHECK(tokens[2].type == TokenType::SYMBOL);
+    CHECK(tokens[3].type == TokenType::SYMBOL);
+    CHECK(tokens[4].type == TokenType::END_OF_FILE);
+
+    CHECK(tokens[0].value == "variable");
+    CHECK(tokens[1].value == "x");
+    CHECK(tokens[2].value == "+");
+    CHECK(tokens[3].value == "*");
+}
+
+TEST_CASE("special forms", "[lexer]") {
+    Lexer lexer{"define lambda set if if-else quote do while"};
+    auto tokens = lexer.lex_all();
+
+    REQUIRE(tokens.size() == 9);
+    CHECK(tokens[0].type == TokenType::DEFINE);
+    CHECK(tokens[1].type == TokenType::LAMBDA);
+    CHECK(tokens[2].type == TokenType::SET);
+    CHECK(tokens[3].type == TokenType::IF);
+    CHECK(tokens[4].type == TokenType::IF_ELSE);
+    CHECK(tokens[5].type == TokenType::SPF_QUOTE);
+    CHECK(tokens[6].type == TokenType::DO);
+    CHECK(tokens[7].type == TokenType::WHILE);
+    CHECK(tokens[8].type == TokenType::END_OF_FILE);
+}
+
+TEST_CASE("complete expression", "[lexer]") {
+    Lexer lexer{"(define x '(2 3))"};
+    auto tokens = lexer.lex_all();
+
+    REQUIRE(tokens.size() == 10);
+    CHECK(tokens[0].type == TokenType::OPEN_PAREN);
+    CHECK(tokens[1].type == TokenType::DEFINE);
+    CHECK(tokens[2].type == TokenType::SYMBOL);
+    CHECK(tokens[3].type == TokenType::QUOTE);
+    CHECK(tokens[4].type == TokenType::OPEN_PAREN);
+    CHECK(tokens[5].type == TokenType::NUMBER);
+    CHECK(tokens[6].type == TokenType::NUMBER);
+    CHECK(tokens[7].type == TokenType::CLOSE_PAREN);
+    CHECK(tokens[8].type == TokenType::CLOSE_PAREN);
+    CHECK(tokens[9].type == TokenType::END_OF_FILE);
+
+    CHECK(tokens[2].value == "x");
+    CHECK(tokens[5].value == "2");
+    CHECK(tokens[6].value == "3");
 }
