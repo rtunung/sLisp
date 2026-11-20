@@ -33,7 +33,7 @@ namespace slisp {
 
     struct Token {
         TokenType type;
-        std::string_view value;
+        std::string_view lexeme;
         Position position;
     };
 

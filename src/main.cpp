@@ -1,11 +1,8 @@
 #include <iostream>
 #include <print>
 
-#include "builtin.hpp"
-#include "evaluation.hpp"
-#include "lexer.hpp"
-#include "value.hpp"
-#include "parser.hpp"
+#include "parser/lexer.hpp"
+#include "parser/parser.hpp"
 
 using namespace slisp;
 
@@ -16,11 +13,6 @@ int main() {
     std::println("sLisp Interactive Mode");
     std::println("Exit with :q or ctrl+c");
     std::println("");
-
-    const auto global_env = new Environment();
-
-    register_math_operators(global_env);
-    register_basic_io(global_env);
 
     while (running) {
         std::cout << "> ";
@@ -34,10 +26,15 @@ int main() {
 
 
         try {
-            auto results = evaluate_string(line, global_env);
-            for (auto val : results) {
-                std::cout << val->to_string() << std::endl;
+            const Lexer lexer{line};
+            Parser parser{lexer};
+
+            auto result = parser.next();
+            while (result != nullptr) {
+                std::println("{}", result->to_string());
+                result = parser.next();
             }
+
         } catch (const std::runtime_error& e) {
             std::println("Error: {}", e.what());
         }

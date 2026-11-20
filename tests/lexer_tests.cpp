@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include "lexer.hpp"
+#include "parser/lexer.hpp"
 
 using namespace slisp;
 

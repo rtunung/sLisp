@@ -10,12 +10,9 @@ pkg_check_modules(GMPXX REQUIRED IMPORTED_TARGET gmpxx)
 
 # sLisp Library
 add_library(sLispLib
-        src/lexer.cpp
-        src/value.cpp
-        src/parser.cpp
-        src/environment.cpp
-        src/evaluation.cpp
-        src/builtin.cpp
+        src/parser/lexer.cpp
+        src/parser/parser.cpp
+        src/parser/ast.cpp
 )
 
 target_include_directories(sLispLib PUBLIC

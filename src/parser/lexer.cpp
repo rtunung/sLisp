@@ -28,7 +28,7 @@ namespace slisp {
 
     std::string token_to_string(const Token &token) noexcept {
         return std::format("Type: {}, Value: {}, Position: {}:{}",
-            token_type_to_string(token.type), token.value, token.position.line, token.position.column);
+            token_type_to_string(token.type), token.lexeme, token.position.line, token.position.column);
     }
 
     TokenType match_string_to_token_type(const std::string_view string) noexcept {
@@ -197,14 +197,14 @@ namespace slisp {
     Token Lexer::make_token(const TokenType type, const std::string_view value) const noexcept {
         return Token {
             .type = type,
-            .value = value,
+            .lexeme = value,
             .position = current_position};
     }
 
     Token Lexer::make_token(const TokenType type, const std::string_view value, const Position position) noexcept {
         return Token {
             .type = type,
-            .value = value,
+            .lexeme = value,
             .position = position};
     }
 
