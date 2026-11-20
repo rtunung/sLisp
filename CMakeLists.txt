@@ -13,6 +13,10 @@ add_library(sLispLib
         src/parser/lexer.cpp
         src/parser/parser.cpp
         src/parser/ast.cpp
+        src/vm/value.cpp
+        src/vm/opcode.cpp
+        src/vm/chunk.cpp
+        src/vm/vm.cpp
 )
 
 target_include_directories(sLispLib PUBLIC

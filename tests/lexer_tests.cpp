@@ -15,9 +15,9 @@ TEST_CASE("Numbers", "[lexer]") {
     CHECK(tokens[2].type == TokenType::NUMBER);
     CHECK(tokens[3].type == TokenType::END_OF_FILE);
 
-    CHECK(tokens[0].value == "321");
-    CHECK(tokens[1].value == "-123");
-    CHECK(tokens[2].value == "34");
+    CHECK(tokens[0].lexeme == "321");
+    CHECK(tokens[1].lexeme == "-123");
+    CHECK(tokens[2].lexeme == "34");
 }
 
 TEST_CASE("strings", "[lexer]") {
@@ -29,8 +29,8 @@ TEST_CASE("strings", "[lexer]") {
     CHECK(tokens[1].type == TokenType::STRING);
     CHECK(tokens[2].type == TokenType::END_OF_FILE);
 
-    CHECK(tokens[0].value == R"(Hello World!\n)");
-    CHECK(tokens[1].value == R"(\t Good Byte)");
+    CHECK(tokens[0].lexeme == R"(Hello World!\n)");
+    CHECK(tokens[1].lexeme == R"(\t Good Byte)");
 }
 
 TEST_CASE("symbols", "[lexer]") {
@@ -44,10 +44,10 @@ TEST_CASE("symbols", "[lexer]") {
     CHECK(tokens[3].type == TokenType::SYMBOL);
     CHECK(tokens[4].type == TokenType::END_OF_FILE);
 
-    CHECK(tokens[0].value == "variable");
-    CHECK(tokens[1].value == "x");
-    CHECK(tokens[2].value == "+");
-    CHECK(tokens[3].value == "*");
+    CHECK(tokens[0].lexeme == "variable");
+    CHECK(tokens[1].lexeme == "x");
+    CHECK(tokens[2].lexeme == "+");
+    CHECK(tokens[3].lexeme == "*");
 }
 
 TEST_CASE("special forms", "[lexer]") {
@@ -82,7 +82,7 @@ TEST_CASE("complete expression", "[lexer]") {
     CHECK(tokens[8].type == TokenType::CLOSE_PAREN);
     CHECK(tokens[9].type == TokenType::END_OF_FILE);
 
-    CHECK(tokens[2].value == "x");
-    CHECK(tokens[5].value == "2");
-    CHECK(tokens[6].value == "3");
+    CHECK(tokens[2].lexeme == "x");
+    CHECK(tokens[5].lexeme == "2");
+    CHECK(tokens[6].lexeme == "3");
 }

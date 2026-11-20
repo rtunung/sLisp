@@ -10,6 +10,7 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(sLispTests
         lexer_tests.cpp
+        vm_tests.cpp
 )
 
 target_link_libraries(sLispTests PRIVATE

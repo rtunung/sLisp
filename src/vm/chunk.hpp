@@ -1,0 +1,12 @@
+#pragma once
+#include <cstdint>
+#include <vector>
+
+#include "value.hpp"
+
+namespace slisp {
+    struct Chunk {
+        std::vector<std::uint8_t> code;
+        std::vector<Value*> constants;
+    };
+}
