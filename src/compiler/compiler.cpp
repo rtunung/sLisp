@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cassert>
+#include <span>
 
 #include "vm/opcode.hpp"
 
@@ -28,7 +29,13 @@ namespace slisp {
             }
 
             case ExpressionType::STRING: {
-                code.append_range(push_constant(Value::make_string(expr.as.string), constants));
+                code.append_range(push_constant(Value::make_string(*expr.as.string), constants));
+                break;
+            }
+
+            case ExpressionType::SYMBOL: {
+                code.append_range(push_constant(Value::make_symbol(*expr.as.symbol), constants));
+                code.push_back(static_cast<uint8_t>(Opcode::LOAD_NAME));
                 break;
             }
 
@@ -58,21 +65,24 @@ namespace slisp {
             return code;
         }
 
-        // Handle Math operations
-        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "+") {
+        const auto &head = list->front();
+        const auto args = std::span{list->data() + 1, list->size() - 1};
 
-            if (list->size() == 1) {
+        // Handle Math operations
+        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "+") {
+
+            if (args.empty()) {
                 code.append_range(push_constant(Value::make_integer(0), constants));
                 return code;
             }
 
-            code.append_range(compile_expression(*list->at(1), constants));
-            if (list->size() > 2) {
-                code.append_range(compile_expression(*list->at(2), constants));
+            code.append_range(compile_expression(*args[0], constants));
+            if (args.size() > 1) {
+                code.append_range(compile_expression(*args[1], constants));
                 code.push_back(static_cast<uint8_t>(Opcode::PLUS));
 
-                for (std::size_t i = 3; i < list->size(); ++i) {
-                    code.append_range(compile_expression(*list->at(i), constants));
+                for (std::size_t i = 2; i < args.size(); ++i) {
+                    code.append_range(compile_expression(*args[i], constants));
                     code.push_back(static_cast<uint8_t>(Opcode::PLUS));
                 }
             }
@@ -80,18 +90,18 @@ namespace slisp {
             return code;
         }
 
-        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "-") {
-            if (list->size() == 1)
+        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "-") {
+            if (args.empty())
                 throw CompilerError("The '-' operator expects at least one argument");
 
-            if (list->size() == 2) {
-                code.append_range(compile_expression(*list->at(1), constants));
+            if (args.size() == 1) {
+                code.append_range(compile_expression(*args[0], constants));
                 code.append_range(push_constant(Value::make_integer(0), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::MINUS));
             } else {
-                code.append_range(compile_expression(*list->at(1), constants));
-                for (std::size_t i = 2; i < list->size(); ++i) {
-                    code.append_range(compile_expression(*list->at(i), constants));
+                code.append_range(compile_expression(*args[0], constants));
+                for (std::size_t i = 1; i < args.size(); ++i) {
+                    code.append_range(compile_expression(*args[i], constants));
                     code.push_back(static_cast<uint8_t>(Opcode::MINUS));
                 }
             }
@@ -99,15 +109,15 @@ namespace slisp {
             return code;
         }
 
-        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "*") {
-            if (list->size() == 1) {
+        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "*") {
+            if (args.empty()) {
                 code.append_range(push_constant(Value::make_integer(1), constants));
             } else {
-                code.append_range(compile_expression(*list->at(1), constants));
+                code.append_range(compile_expression(*args[0], constants));
 
-                if (list->size() > 2) {
-                    for (std::size_t i = 2; i < list->size(); ++i) {
-                        code.append_range(compile_expression(*list->at(i), constants));
+                if (args.size() > 1) {
+                    for (std::size_t i = 1; i < args.size(); ++i) {
+                        code.append_range(compile_expression(*args[i], constants));
                         code.push_back(static_cast<uint8_t>(Opcode::MULTIPLY));
                     }
                 }
@@ -116,20 +126,51 @@ namespace slisp {
             return code;
         }
 
-        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "/") {
-            if (list->size() < 3)
+        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "/") {
+            if (args.size() < 2)
                 throw CompilerError("The '/' operator expects at least two arguments");
 
-            code.append_range(compile_expression(*list->at(1), constants));
-            for (std::size_t i = 2; i < list->size(); ++i) {
-                code.append_range(compile_expression(*list->at(i), constants));
+            code.append_range(compile_expression(*args[0], constants));
+            for (std::size_t i = 1; i < args.size(); ++i) {
+                code.append_range(compile_expression(*args[i], constants));
                 code.push_back(static_cast<uint8_t>(Opcode::DIVIDE));
             }
 
             return code;
         }
 
+        if (head->type == ExpressionType::SPECIAL_FORM)
+            return compile_special_form(head->as.special_form, args, constants);
+
+        throw CompilerError("NOT IMPLEMENTED");
+
         return code;
+    }
+
+    std::vector<uint8_t> compile_special_form(const SpecialForm spf, const std::span<ASTPtr> args, std::vector<Value *> &constants) {
+
+        std::vector<uint8_t> code;
+
+        switch (spf) {
+            case SpecialForm::DEFINE: {
+                if (args.size() != 2)
+                    throw CompilerError("The 'define' special form expects exactly 2 arguments");
+
+                if (args[0]->type != ExpressionType::SYMBOL)
+                    throw CompilerError("The 'define' special form expects a symbol as the first argument");
+
+                code.append_range(compile_expression(*args[1], constants));
+                code.append_range(push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
+                code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
+                return code;
+            }
+
+            default: {
+                throw CompilerError("Not Implemented");
+            }
+        }
+
+        throw CompilerError("NOT IMPLEMENTED");
     }
 
     std::uint8_t add_constant(Value *value, std::vector<Value *> &constants) {

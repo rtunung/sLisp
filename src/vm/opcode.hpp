@@ -18,8 +18,10 @@ namespace slisp {
         POP,
 
         // Store Value in the Environment
+        // 1 Byte
         STORE_NAME,
         // Push Value from Environment onto the stack
+        // 1 Byte
         LOAD_NAME,
 
         // Math Operations

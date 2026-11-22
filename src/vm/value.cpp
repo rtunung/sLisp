@@ -2,8 +2,6 @@
 
 #include <format>
 
-#include "parser/ast.hpp"
-
 namespace slisp {
     std::string Value::to_string() {
         switch (type) {
@@ -12,6 +10,9 @@ namespace slisp {
 
             case ValueType::String:
                 return std::format("\"{}\"", *as.string);
+
+            case ValueType::Symbol:
+                return *as.symbol;
 
             case ValueType::Nil:
                 return "nil";
@@ -28,10 +29,17 @@ namespace slisp {
         return val;
     }
 
-    Value* Value::make_string(std::string *string) {
+    Value* Value::make_string(const std::string &string) {
         const auto val = new Value();
         val->type = ValueType::String;
-        val->as.string = string;
+        val->as.string = new std::string(string);
+        return val;
+    }
+
+    Value * Value::make_symbol(const std::string &symbol) {
+        const auto val = new Value();
+        val->type = ValueType::Symbol;
+        val->as.symbol = new std::string(symbol);
         return val;
     }
 

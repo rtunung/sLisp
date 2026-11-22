@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -12,6 +11,7 @@ namespace slisp {
         String,
         List,
         Function,
+        Symbol,
         Nil,
     };
 
@@ -20,6 +20,7 @@ namespace slisp {
         union {
             std::int64_t integer;
             std::string *string;
+            std::string *symbol;
             std::vector<Value*> *list;
             // TODO Add Functions/Closures
         } as;
@@ -27,7 +28,8 @@ namespace slisp {
         std::string to_string();
 
         static Value* make_integer(std::int64_t integer);
-        static Value* make_string(std::string *string);
+        static Value* make_string(const std::string &string);
+        static Value* make_symbol(const std::string &symbol);
         static Value* make_nil();
     };
 }

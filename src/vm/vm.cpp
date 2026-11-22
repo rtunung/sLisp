@@ -1,22 +1,45 @@
 #include "vm.hpp"
 
-#include <algorithm>
 #include <cassert>
 
 #include "opcode.hpp"
 
 namespace slisp {
-    VM::VM() : ip(0) { }
+    VM::VM() : global_nil(Value::make_nil()) {};
 
     Value* VM::run(const Chunk &chunk) {
+        return run_with_env(chunk, global_env);
+    }
 
-        ip = 0;
+    Value * VM::run_with_env(const Chunk &chunk, Environment &env) {
+        std::size_t ip = 0;
 
         while (ip < chunk.code.size()) {
             switch (static_cast<Opcode>(chunk.code[ip])) {
                 case Opcode::PUSH_CONST:
                     stack.push(chunk.constants[chunk.code[++ip]]);
                     break;
+
+
+                case Opcode::LOAD_NAME: {
+                    const auto name = pop();
+                    if (name->type != ValueType::Symbol)
+                        throw std::runtime_error("invalid value for LOAD_NAME, expected Symbol");
+
+                    stack.push(env.get_value(*name->as.symbol));
+                    break;
+                }
+
+                case Opcode::STORE_NAME: {
+                    const auto name = pop();
+                    const auto val = pop();
+
+                    if (name->type != ValueType::Symbol)
+                        throw std::runtime_error("invalid value for STORE_NAME, expected Symbol");
+
+                    env.symbols[*name->as.symbol] = val;
+                    break;
+                }
 
                 case Opcode::PLUS: {
                     const auto rhs = pop();
@@ -70,11 +93,11 @@ namespace slisp {
         }
 
         if (stack.empty())
-            return nullptr;
-        return stack.top();
+            return global_nil;
+        return pop();
     }
 
-    Value * VM::pop() {
+    Value* VM::pop() {
         if (stack.empty())
             throw std::runtime_error("Stack is empty");
 
