@@ -72,7 +72,7 @@ namespace slisp {
         return "Undefined expression";
     }
 
-    ASTPtr AST::make_integer(const std::uint32_t integer, const Position position) {
+    ASTPtr AST::make_integer(const std::int64_t integer, const Position position) {
         auto result = std::make_unique<AST>(position);
         result->type = ExpressionType::INTEGER;
         result->as.integer = integer;

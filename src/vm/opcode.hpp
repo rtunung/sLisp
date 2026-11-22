@@ -6,9 +6,15 @@ namespace slisp {
 
     enum class Opcode : std::uint8_t {
         // Push Constant fron Chunk onto the stack
+        // 2 Bytes: 1 Opcode, 1 Id for constant
         PUSH_CONST,
 
+        // Same as PUSH_CONST but with larger index
+        // 4 Bytes: 1 Opcode, 3 Id for constant
+        PUSH_CONST_LONG,
+
         // Pop the top value of the stack
+        // 1 Byte
         POP,
 
         // Store Value in the Environment
@@ -17,6 +23,7 @@ namespace slisp {
         LOAD_NAME,
 
         // Math Operations
+        // All 1 Byte
         PLUS,
         MINUS,
         MULTIPLY,

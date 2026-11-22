@@ -1,10 +1,16 @@
 #include "compiler.hpp"
 
+#include <array>
 #include <cassert>
 
 #include "vm/opcode.hpp"
 
 namespace slisp {
+    static std::array<std::uint8_t, 2> push_constant(Value *value, std::vector<Value*> &constants) {
+        const auto id = add_constant(value, constants);
+        return {static_cast<std::uint8_t>(Opcode::PUSH_CONST), id};
+    }
+
     Chunk compile(const AST &ast) {
         Chunk chunk;
 
@@ -17,10 +23,12 @@ namespace slisp {
 
         switch (expr.type) {
             case ExpressionType::INTEGER: {
-                constants.push_back(Value::make_integer(expr.as.integer));
-                const auto id = constants.size() - 1;
-                code.push_back(static_cast<uint8_t>(Opcode::PUSH_CONST));
-                code.push_back(id);
+                code.append_range(push_constant(Value::make_integer(expr.as.integer), constants));
+                break;
+            }
+
+            case ExpressionType::STRING: {
+                code.append_range(push_constant(Value::make_string(expr.as.string), constants));
                 break;
             }
 
@@ -43,16 +51,23 @@ namespace slisp {
 
         std::vector<uint8_t> code;
 
-
         if (list->empty()) {
+            const auto id = add_constant(Value::make_nil(), constants);
+            code.push_back(static_cast<uint8_t>(Opcode::PUSH_CONST));
+            code.push_back(id);
             return code;
         }
+
         // Handle Math operations
-        if ( list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "+") {
-            if (list->size() == 2) {
-                code.append_range(compile_expression(*list->at(1), constants));
-            } else {
-                code.append_range(compile_expression(*list->at(1), constants));
+        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "+") {
+
+            if (list->size() == 1) {
+                code.append_range(push_constant(Value::make_integer(0), constants));
+                return code;
+            }
+
+            code.append_range(compile_expression(*list->at(1), constants));
+            if (list->size() > 2) {
                 code.append_range(compile_expression(*list->at(2), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::PLUS));
 
@@ -61,6 +76,57 @@ namespace slisp {
                     code.push_back(static_cast<uint8_t>(Opcode::PLUS));
                 }
             }
+
+            return code;
+        }
+
+        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "-") {
+            if (list->size() == 1)
+                throw CompilerError("The '-' operator expects at least one argument");
+
+            if (list->size() == 2) {
+                code.append_range(compile_expression(*list->at(1), constants));
+                code.append_range(push_constant(Value::make_integer(0), constants));
+                code.push_back(static_cast<uint8_t>(Opcode::MINUS));
+            } else {
+                code.append_range(compile_expression(*list->at(1), constants));
+                for (std::size_t i = 2; i < list->size(); ++i) {
+                    code.append_range(compile_expression(*list->at(i), constants));
+                    code.push_back(static_cast<uint8_t>(Opcode::MINUS));
+                }
+            }
+
+            return code;
+        }
+
+        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "*") {
+            if (list->size() == 1) {
+                code.append_range(push_constant(Value::make_integer(1), constants));
+            } else {
+                code.append_range(compile_expression(*list->at(1), constants));
+
+                if (list->size() > 2) {
+                    for (std::size_t i = 2; i < list->size(); ++i) {
+                        code.append_range(compile_expression(*list->at(i), constants));
+                        code.push_back(static_cast<uint8_t>(Opcode::MULTIPLY));
+                    }
+                }
+            }
+
+            return code;
+        }
+
+        if (list->front()->type == ExpressionType::SYMBOL && *list->front()->as.symbol == "/") {
+            if (list->size() < 3)
+                throw CompilerError("The '/' operator expects at least two arguments");
+
+            code.append_range(compile_expression(*list->at(1), constants));
+            for (std::size_t i = 2; i < list->size(); ++i) {
+                code.append_range(compile_expression(*list->at(i), constants));
+                code.push_back(static_cast<uint8_t>(Opcode::DIVIDE));
+            }
+
+            return code;
         }
 
         return code;

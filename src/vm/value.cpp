@@ -1,10 +1,20 @@
 #include "value.hpp"
 
+#include <format>
+
+#include "parser/ast.hpp"
+
 namespace slisp {
     std::string Value::to_string() {
         switch (type) {
             case ValueType::Integer:
                 return std::to_string(as.integer);
+
+            case ValueType::String:
+                return std::format("\"{}\"", *as.string);
+
+            case ValueType::Nil:
+                return "nil";
 
             default:
                 return "Not implemented";
@@ -15,6 +25,19 @@ namespace slisp {
         const auto val = new Value();
         val->type = ValueType::Integer;
         val->as.integer = integer;
+        return val;
+    }
+
+    Value* Value::make_string(std::string *string) {
+        const auto val = new Value();
+        val->type = ValueType::String;
+        val->as.string = string;
+        return val;
+    }
+
+    Value * Value::make_nil() {
+        const auto val = new Value();
+        val->type = ValueType::Nil;
         return val;
     }
 }

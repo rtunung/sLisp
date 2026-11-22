@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "parser/ast.hpp"
+
 namespace slisp {
 
     enum class ValueType {
@@ -25,5 +27,7 @@ namespace slisp {
         std::string to_string();
 
         static Value* make_integer(std::int64_t integer);
+        static Value* make_string(std::string *string);
+        static Value* make_nil();
     };
 }

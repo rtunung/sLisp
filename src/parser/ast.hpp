@@ -47,7 +47,7 @@ namespace slisp {
 
         [[nodiscard]] std::string to_string(int depth = 0) const;
 
-        static ASTPtr make_integer(std::uint32_t integer, Position position);
+        static ASTPtr make_integer(std::int64_t integer, Position position);
         static ASTPtr make_symbol(std::string_view string, Position position);
         static ASTPtr make_string(std::string *string, Position position);
         static ASTPtr make_special_form(SpecialForm special_form, Position position);

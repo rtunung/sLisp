@@ -1,5 +1,6 @@
 #include "vm.hpp"
 
+#include <algorithm>
 #include <cassert>
 
 #include "opcode.hpp"
@@ -18,18 +19,51 @@ namespace slisp {
                     break;
 
                 case Opcode::PLUS: {
+                    const auto rhs = pop();
+                    const auto lhs = pop();
+
+                    if (lhs->type != ValueType::Integer || rhs->type != ValueType::Integer)
+                        throw std::runtime_error("Unexpected type for addition");
+
+                    stack.push(Value::make_integer(lhs->as.integer + rhs->as.integer));
+                    break;
+                }
+
+                case Opcode::MINUS: {
+                    const auto rhs = pop();
+                    const auto lhs = pop();
+
+                    if (lhs->type != ValueType::Integer || rhs->type != ValueType::Integer)
+                        throw std::runtime_error("Unexpected type for subtraction");
+
+                    stack.push(Value::make_integer(lhs->as.integer - rhs->as.integer));
+                    break;
+                }
+
+                case Opcode::MULTIPLY: {
                     const auto lhs = pop();
                     const auto rhs = pop();
 
-                    assert(lhs->type == ValueType::Integer);
-                    assert(rhs->type == ValueType::Integer);
+                    if (lhs->type != ValueType::Integer || rhs->type != ValueType::Integer)
+                        throw std::runtime_error("Unexpected type for multiplication");
 
-                    auto res = new Value();
-                    res->type = ValueType::Integer;
-                    res->as.integer = lhs->as.integer + rhs->as.integer;
-
-                    stack.push(res);
+                    stack.push(Value::make_integer(lhs->as.integer * rhs->as.integer));
+                    break;
                 }
+
+                case Opcode::DIVIDE: {
+                    const auto rhs = pop();
+                    const auto lhs = pop();
+
+                    if (lhs->type != ValueType::Integer || rhs->type != ValueType::Integer)
+                        throw std::runtime_error("Unexpected type for division");
+
+                    stack.push(Value::make_integer(lhs->as.integer / rhs->as.integer));
+                    break;
+                }
+
+                default:
+                    throw std::runtime_error("Illegal operation");
             }
 
             ip++;
@@ -41,6 +75,9 @@ namespace slisp {
     }
 
     Value * VM::pop() {
+        if (stack.empty())
+            throw std::runtime_error("Stack is empty");
+
         const auto val = stack.top();
         stack.pop();
         return val;
