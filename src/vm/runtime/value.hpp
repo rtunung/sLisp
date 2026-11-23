@@ -9,6 +9,7 @@ namespace slisp {
     enum class ValueType {
         Integer,
         String,
+        Boolean,
         List,
         Function,
         Symbol,
@@ -19,15 +20,18 @@ namespace slisp {
         ValueType type;
         union {
             std::int64_t integer;
+            bool boolean;
             std::string *string;
             std::string *symbol;
             std::vector<Value*> *list;
             // TODO Add Functions/Closures
         } as;
 
-        std::string to_string();
+        [[nodiscard]] std::string to_string() const;
+        bool as_bool() const;
 
         static Value* make_integer(std::int64_t integer);
+        static Value* make_boolean(bool boolean);
         static Value* make_string(const std::string &string);
         static Value* make_symbol(const std::string &symbol);
         static Value* make_nil();

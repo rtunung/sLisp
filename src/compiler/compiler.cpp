@@ -28,6 +28,10 @@ namespace slisp {
                 break;
             }
 
+            case ExpressionType::BOOLEAN:
+                code.append_range(push_constant(Value::make_boolean(expr.as.boolean), constants));
+                break;
+
             case ExpressionType::STRING: {
                 code.append_range(push_constant(Value::make_string(*expr.as.string), constants));
                 break;
@@ -160,6 +164,34 @@ namespace slisp {
                 code.append_range(compile_expression(*args[1], constants));
                 code.append_range(push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
+                return code;
+            }
+
+            case SpecialForm::IF: {
+                if (args.size() != 2 && args.size() != 3)
+                    throw CompilerError("The 'if' special form expects two or three arguments");
+
+                auto condition_code = compile_expression(*args[0], constants);
+                auto true_code = compile_expression(*args[1], constants);
+                std::vector<std::uint8_t> false_code;
+
+                if (args.size() == 3) {
+                    false_code.append_range(compile_expression(*args[2], constants));
+                } else {
+                    false_code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
+                }
+
+                // TODO: make jumps also work for sizes above 255
+                true_code.push_back(static_cast<uint8_t>(Opcode::JUMP));
+                true_code.push_back(false_code.size());
+
+                condition_code.push_back(static_cast<uint8_t>(Opcode::JUMP_IF_FALSE));
+                condition_code.push_back(true_code.size());
+
+                code.append_range(condition_code);
+                code.append_range(true_code);
+                code.append_range(false_code);
+
                 return code;
             }
 

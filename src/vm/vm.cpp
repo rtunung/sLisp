@@ -88,6 +88,22 @@ namespace slisp {
                     break;
                 }
 
+                case Opcode::JUMP: {
+                    const auto jump_length = static_cast<std::size_t>(chunk.code[++ip]);
+                    ip += jump_length;
+                    break;
+                }
+
+                case Opcode::JUMP_IF_FALSE: {
+                    const auto jump_length = static_cast<std::size_t>(chunk.code[++ip]);
+                    const auto cond = pop();
+
+                    if (!cond->as_bool())
+                        ip += jump_length;
+
+                    break;
+                }
+
                 default:
                     throw std::runtime_error("Illegal operation");
             }

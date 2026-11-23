@@ -25,7 +25,7 @@ int main() {
 
     VM vm;
 
-    repl_mode repl_mode = repl_mode::DISS;
+    auto repl_mode = repl_mode::EVAL;
 
     while (running) {
         std::cout << "> ";

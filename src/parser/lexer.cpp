@@ -17,11 +17,12 @@ namespace slisp {
             case TokenType::LAMBDA: return "lambda";
             case TokenType::SET: return "set";
             case TokenType::IF: return "if";
-            case TokenType::IF_ELSE: return "if-else";
             case TokenType::WHILE: return "while";
             case TokenType::DO: return "do";
             case TokenType::SPF_QUOTE: return "quote";
             case TokenType::END_OF_FILE: return "EOF";
+            case TokenType::TRUE: return "#t";
+            case TokenType::FALSE: return "#f";
         }
         return "Not a valid token";
     }
@@ -42,8 +43,6 @@ namespace slisp {
             return TokenType::SET;
         if (string == "if")
             return TokenType::IF;
-        if (string == "if-else")
-            return TokenType::IF_ELSE;
         if (string == "while")
             return TokenType::WHILE;
         if (string == "quote")
@@ -83,6 +82,23 @@ namespace slisp {
             case '"':
                 token = lex_string();
                 break;
+
+            case '#': {
+                advance();
+                switch (current_char()) {
+                    case 't':
+                        token = make_token(TokenType::TRUE, "");
+                        break;
+                    case 'f':
+                        token = make_token(TokenType::FALSE, "");
+                        break;
+                    default:
+                        throw LexerError(std::format("Unexpected character '{}' at {}:{}, expected 't' or 'f'",
+                            current_char(), current_position.line, current_position.column));
+                }
+                advance();
+                break;
+            }
             default:
                 if (std::isdigit(current_char()) ||
                     (current_char() == '-' && std::isdigit(peek_next_char()))) {

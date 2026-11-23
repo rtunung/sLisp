@@ -3,7 +3,7 @@
 #include <format>
 
 namespace slisp {
-    std::string Value::to_string() {
+    std::string Value::to_string() const {
         switch (type) {
             case ValueType::Integer:
                 return std::to_string(as.integer);
@@ -17,15 +17,31 @@ namespace slisp {
             case ValueType::Nil:
                 return "nil";
 
+            case ValueType::Boolean:
+                return as.boolean ? "#t" : "#f";
+
             default:
                 return "Not implemented";
         }
+    }
+
+    bool Value::as_bool() const {
+        if (type == ValueType::Nil || (type == ValueType::Boolean && !as.boolean))
+            return false;
+        return true;
     }
 
     Value * Value::make_integer(const std::int64_t integer) {
         const auto val = new Value();
         val->type = ValueType::Integer;
         val->as.integer = integer;
+        return val;
+    }
+
+    Value * Value::make_boolean(const bool boolean) {
+        const auto val = new Value();
+        val->type = ValueType::Boolean;
+        val->as.boolean = boolean;
         return val;
     }
 

@@ -43,6 +43,15 @@ namespace slisp {
                 case Opcode::DIVIDE:
                     ss << "DIVIDE";
                     break;
+                case Opcode::PUSH_NIL:
+                    ss << "PUSH_NIL";
+                    break;
+                case Opcode::JUMP:
+                    ss << "JUMP " << std::to_string(chunk.code[++i]);
+                    break;
+                case Opcode::JUMP_IF_FALSE:
+                    ss << "JUMP_IF_FALSE " << std::to_string(chunk.code[++i]);
+                    break;
             }
             ss << "\n";
         }

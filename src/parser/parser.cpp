@@ -28,6 +28,11 @@ namespace slisp {
             case TokenType::STRING:
                 return AST::make_string(new std::string(token.lexeme), token.position);
 
+            case TokenType::TRUE:
+                return AST::make_boolean(true, token.position);
+            case TokenType::FALSE:
+                return AST::make_boolean(false, token.position);
+
             case TokenType::QUOTE: {
                 const auto val = new std::vector<ASTPtr>();
                 val->push_back(AST::make_special_form(SpecialForm::QUOTE, token.position));
@@ -62,8 +67,6 @@ namespace slisp {
                 return AST::make_special_form(SpecialForm::LAMBDA, token.position);
             case TokenType::IF:
                 return AST::make_special_form(SpecialForm::IF, token.position);
-            case TokenType::IF_ELSE:
-                return AST::make_special_form(SpecialForm::IF_ELSE, token.position);
             case TokenType::WHILE:
                 return AST::make_special_form(SpecialForm::WHILE, token.position);
             case TokenType::DO:

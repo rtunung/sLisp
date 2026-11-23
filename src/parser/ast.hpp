@@ -11,6 +11,7 @@ namespace slisp {
     enum class ExpressionType {
         SYMBOL,
         INTEGER,
+        BOOLEAN,
         STRING,
         SPECIAL_FORM,
         LIST,
@@ -22,7 +23,6 @@ namespace slisp {
         LAMBDA,
         QUOTE,
         IF,
-        IF_ELSE,
         DO,
         WHILE,
     };
@@ -37,6 +37,7 @@ namespace slisp {
         ExpressionType type;
         union {
             std::int64_t integer;
+            bool boolean;
             std::string *string;
             std::string *symbol;
             SpecialForm special_form;
@@ -52,5 +53,6 @@ namespace slisp {
         static ASTPtr make_string(std::string *string, Position position);
         static ASTPtr make_special_form(SpecialForm special_form, Position position);
         static ASTPtr make_list(std::vector<ASTPtr> *list, Position position);
+        static ASTPtr make_boolean(bool val, Position position);
     };
 }

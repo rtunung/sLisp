@@ -34,6 +34,14 @@ namespace slisp {
         MINUS,
         MULTIPLY,
         DIVIDE,
+
+        // Control Flow
+
+        // 2 Bytes: 1 Opcode, 1 jump length forward
+        JUMP,
+        
+        // 2 Bytes: 1 Opcode, 1 jump length forward
+        JUMP_IF_FALSE,
     };
 
     std::string opcode_to_string(Opcode opcode);

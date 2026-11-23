@@ -18,6 +18,14 @@ std::string slisp::opcode_to_string(const Opcode opcode) {
             return "MULTIPLY";
         case Opcode::DIVIDE:
             return "DIVIDE";
+        case Opcode::PUSH_NIL:
+            return "PUSH_NIL";
+        case Opcode::PUSH_CONST_LONG:
+            return "PUSH_CONST_LONG";
+        case Opcode::JUMP:
+            return "JUMP";
+        case Opcode::JUMP_IF_FALSE:
+            return "JUMP_IF_FALSE";
     }
 
     return "UNKNOWN";

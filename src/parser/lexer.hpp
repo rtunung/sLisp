@@ -23,10 +23,12 @@ namespace slisp {
         LAMBDA,         // lambda
         SET,            // set
         IF,             // if
-        IF_ELSE,        // if-else
         WHILE,          // while
         DO,             // do
         SPF_QUOTE,      // quote
+
+        TRUE,           // #t
+        FALSE,          // #f
 
         END_OF_FILE    // \0
     };

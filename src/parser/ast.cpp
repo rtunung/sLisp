@@ -46,8 +46,6 @@ namespace slisp {
                         return "(quote)";
                     case SpecialForm::IF:
                         return "(if)";
-                    case SpecialForm::IF_ELSE:
-                        return "(if-else)";
                     case SpecialForm::DO:
                         return "(do)";
                     case SpecialForm::WHILE:
@@ -67,6 +65,8 @@ namespace slisp {
 
                 return ss.str();
             }
+            case ExpressionType::BOOLEAN:
+                return as.boolean ? "#t" : "#f";
         };
 
         return "Undefined expression";
@@ -104,6 +104,13 @@ namespace slisp {
         auto result = std::make_unique<AST>(position);
         result->type = ExpressionType::LIST;
         result->as.list = list;
+        return result;
+    }
+
+    ASTPtr AST::make_boolean(const bool val, Position position) {
+        auto result = std::make_unique<AST>(position);
+        result->type = ExpressionType::BOOLEAN;
+        result->as.boolean = val;
         return result;
     }
 }
