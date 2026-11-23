@@ -4,7 +4,7 @@
 #include <cassert>
 #include <span>
 
-#include "vm/opcode.hpp"
+#include "vm/runtime/opcode.hpp"
 
 namespace slisp {
     static std::array<std::uint8_t, 2> push_constant(Value *value, std::vector<Value*> &constants) {
@@ -95,8 +95,8 @@ namespace slisp {
                 throw CompilerError("The '-' operator expects at least one argument");
 
             if (args.size() == 1) {
-                code.append_range(compile_expression(*args[0], constants));
                 code.append_range(push_constant(Value::make_integer(0), constants));
+                code.append_range(compile_expression(*args[0], constants));
                 code.push_back(static_cast<uint8_t>(Opcode::MINUS));
             } else {
                 code.append_range(compile_expression(*args[0], constants));

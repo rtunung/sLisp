@@ -1,9 +1,9 @@
 #pragma once
 #include <stack>
 
-#include "chunk.hpp"
-#include "environment.hpp"
-#include "value.hpp"
+#include "runtime/chunk.hpp"
+#include "runtime/environment.hpp"
+#include "runtime/value.hpp"
 
 namespace slisp {
 

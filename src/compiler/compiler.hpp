@@ -2,7 +2,7 @@
 #include <span>
 
 #include "parser/ast.hpp"
-#include "vm/chunk.hpp"
+#include "vm/runtime/chunk.hpp"
 
 namespace slisp {
 

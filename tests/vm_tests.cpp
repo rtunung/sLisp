@@ -6,7 +6,7 @@
 #include "parser/lexer.hpp"
 #include "parser/parser.hpp"
 #include "vm/vm.hpp"
-#include "vm/opcode.hpp"
+#include "vm/runtime/opcode.hpp"
 
 using namespace slisp;
 

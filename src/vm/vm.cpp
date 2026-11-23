@@ -2,7 +2,7 @@
 
 #include <cassert>
 
-#include "opcode.hpp"
+#include "runtime/opcode.hpp"
 
 namespace slisp {
     VM::VM() : global_nil(Value::make_nil()) {};

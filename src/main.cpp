@@ -5,8 +5,15 @@
 #include "parser/lexer.hpp"
 #include "parser/parser.hpp"
 #include "vm/vm.hpp"
+#include "vm/tools/diss.hpp"
 
 using namespace slisp;
+
+enum class repl_mode {
+    EVAL,
+    AST,
+    DISS
+};
 
 int main() {
 
@@ -18,7 +25,7 @@ int main() {
 
     VM vm;
 
-    bool ast_mode = false;
+    repl_mode repl_mode = repl_mode::DISS;
 
     while (running) {
         std::cout << "> ";
@@ -31,12 +38,17 @@ int main() {
         }
 
         if (line == ":ast") {
-            ast_mode = true;
+            repl_mode = repl_mode::AST;
             continue;
         }
 
         if (line == ":eval") {
-            ast_mode = false;
+            repl_mode = repl_mode::EVAL;
+            continue;
+        }
+
+        if (line == ":diss") {
+            repl_mode = repl_mode::DISS;
             continue;
         }
 
@@ -44,21 +56,37 @@ int main() {
         try {
             Parser parser{Lexer{line}};
 
-            if (ast_mode) {
-                auto result = parser.next();
-                while (result != nullptr) {
-                    std::println("{}", result->to_string());
-                    result = parser.next();
+            switch (repl_mode) {
+                case repl_mode::EVAL: {
+                    auto ast = parser.next();
+                    while (ast != nullptr) {
+                        auto chunk = compile(*ast);
+                        const auto result = vm.run(chunk);
+                        std::println("{}", result->to_string());
+                        ast = parser.next();
+                    }
+                    break;
                 }
-            } else {
-                auto ast = parser.next();
-                while (ast != nullptr) {
-                    auto chunk = compile(*ast);
-                    const auto result = vm.run(chunk);
-                    std::println("{}", result->to_string());
-                    ast = parser.next();
+
+                case repl_mode::AST: {
+                    auto result = parser.next();
+                    while (result != nullptr) {
+                        std::println("{}", result->to_string());
+                        result = parser.next();
+                    }
+                    break;
+                }
+
+                case repl_mode::DISS: {
+                    auto ast = parser.next();
+                    while (ast != nullptr) {
+                        auto chunk = compile(*ast);
+                        std::println("{}", disassemble(chunk));
+                        ast = parser.next();
+                    }
                 }
             }
+
 
         } catch (const std::runtime_error& e) {
             std::println("Error: {}", e.what());
