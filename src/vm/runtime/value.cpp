@@ -20,6 +20,9 @@ namespace slisp {
             case ValueType::Boolean:
                 return as.boolean ? "#t" : "#f";
 
+            case ValueType::Native_Function:
+                return "<native function>";
+
             default:
                 return "Not implemented";
         }
@@ -56,6 +59,13 @@ namespace slisp {
         const auto val = new Value();
         val->type = ValueType::Symbol;
         val->as.symbol = new std::string(symbol);
+        return val;
+    }
+
+    Value * Value::make_native_function(NativeFunction *native_function) {
+        const auto val = new Value();
+        val->type = ValueType::Native_Function;
+        val->as.native_function = native_function;
         return val;
     }
 

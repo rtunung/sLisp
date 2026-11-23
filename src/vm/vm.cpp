@@ -2,10 +2,13 @@
 
 #include <cassert>
 
+#include "builtin/io.hpp"
 #include "runtime/opcode.hpp"
 
 namespace slisp {
-    VM::VM() : global_nil(Value::make_nil()) {};
+    VM::VM() : global_nil(Value::make_nil()) {
+        register_basic_io(global_env);
+    };
 
     Value* VM::run(const Chunk &chunk) {
         return run_with_env(chunk, global_env);
@@ -101,6 +104,24 @@ namespace slisp {
                     if (!cond->as_bool())
                         ip += jump_length;
 
+                    break;
+                }
+
+                case Opcode::CALL: {
+                    auto num_args = static_cast<std::size_t>(chunk.code[++ip]);
+                    const auto func = pop();
+
+                    // TODO: Support closures in the future
+                    if (func->type != ValueType::Native_Function)
+                        throw std::runtime_error("Unexpected type for call, expected Native Function");
+
+                    std::vector<Value*> args(num_args);
+
+                    for (int i = num_args - 1; i >= 0; --i) {
+                        args[i] = pop();
+                    }
+
+                    stack.push((*func->as.native_function)(args));
                     break;
                 }
 

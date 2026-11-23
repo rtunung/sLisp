@@ -52,6 +52,9 @@ namespace slisp {
                 case Opcode::JUMP_IF_FALSE:
                     ss << "JUMP_IF_FALSE " << std::to_string(chunk.code[++i]);
                     break;
+                case Opcode::CALL:
+                    ss << "CALL " << std::to_string(chunk.code[++i]);
+                    break;
             }
             ss << "\n";
         }

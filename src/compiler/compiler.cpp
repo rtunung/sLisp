@@ -144,6 +144,10 @@ namespace slisp {
         if (head->type == ExpressionType::SPECIAL_FORM)
             return compile_special_form(head->as.special_form, args, constants);
 
+        if (head->type == ExpressionType::SYMBOL) {
+            return compile_function_call(*head, args, constants);
+        }
+
         throw CompilerError("NOT IMPLEMENTED");
 
         return code;
@@ -201,6 +205,23 @@ namespace slisp {
         }
 
         throw CompilerError("NOT IMPLEMENTED");
+    }
+
+    std::vector<uint8_t> compile_function_call(const AST &head, const std::span<ASTPtr> args,
+        std::vector<Value *> &constants) {
+
+        std::vector<uint8_t> code;
+
+        for (auto &arg : args) {
+            code.append_range(compile_expression(*arg, constants));
+        }
+
+        code.append_range(compile_expression(head, constants));
+        code.push_back(static_cast<uint8_t>(Opcode::CALL));
+        code.push_back(static_cast<uint8_t>(args.size()));
+
+
+        return code;
     }
 
     std::uint8_t add_constant(Value *value, std::vector<Value *> &constants) {

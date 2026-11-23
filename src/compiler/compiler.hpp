@@ -16,6 +16,7 @@ namespace slisp {
     std::vector<uint8_t> compile_expression(const AST &expr, std::vector<Value*> &constants);
     std::vector<uint8_t> compile_list(const AST &expr, std::vector<Value*> &constants);
     std::vector<uint8_t> compile_special_form(SpecialForm spf, std::span<ASTPtr> args, std::vector<Value*> &constants);
+    std::vector<uint8_t> compile_function_call(const AST &head, std::span<ASTPtr> args, std::vector<Value*> &constants);
 
     std::uint8_t add_constant(Value* value, std::vector<Value*> &constants);
 }

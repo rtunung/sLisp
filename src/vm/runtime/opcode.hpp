@@ -36,12 +36,15 @@ namespace slisp {
         DIVIDE,
 
         // Control Flow
-
         // 2 Bytes: 1 Opcode, 1 jump length forward
         JUMP,
-        
+
         // 2 Bytes: 1 Opcode, 1 jump length forward
         JUMP_IF_FALSE,
+
+        // Function call
+        // 2 bytes, 1 opcode, 1 num of arguments
+        CALL
     };
 
     std::string opcode_to_string(Opcode opcode);
