@@ -9,6 +9,10 @@ namespace slisp {
         // 2 Bytes: 1 Opcode, 1 Id for constant
         PUSH_CONST,
 
+        // Pushes Nil onto the stack
+        // 1 byte
+        PUSH_NIL,
+
         // Same as PUSH_CONST but with larger index
         // 4 Bytes: 1 Opcode, 3 Id for constant
         PUSH_CONST_LONG,

@@ -59,9 +59,7 @@ namespace slisp {
         std::vector<uint8_t> code;
 
         if (list->empty()) {
-            const auto id = add_constant(Value::make_nil(), constants);
-            code.push_back(static_cast<uint8_t>(Opcode::PUSH_CONST));
-            code.push_back(id);
+            code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
             return code;
         }
 

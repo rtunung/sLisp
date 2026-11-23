@@ -20,6 +20,9 @@ namespace slisp {
                     stack.push(chunk.constants[chunk.code[++ip]]);
                     break;
 
+                case Opcode::PUSH_NIL:
+                    stack.push(global_nil);
+                    break;
 
                 case Opcode::LOAD_NAME: {
                     const auto name = pop();
