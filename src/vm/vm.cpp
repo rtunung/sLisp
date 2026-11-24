@@ -1,20 +1,24 @@
 #include "vm.hpp"
 
 #include <cassert>
+#include <format>
 
+#include "builtin/debug.hpp"
 #include "builtin/io.hpp"
 #include "runtime/opcode.hpp"
 
 namespace slisp {
     VM::VM() : global_nil(Value::make_nil()) {
         register_basic_io(global_env);
+        register_builtin_debug(global_env);
     };
 
     Value* VM::run(const Chunk &chunk) {
-        return run_with_env(chunk, &global_env);
+        run_with_env(chunk, &global_env);
+        return pop();
     }
 
-    Value * VM::run_with_env(const Chunk &chunk, Environment *env) {
+    Value* VM::run_with_env(const Chunk &chunk, Environment *env) {
         std::size_t ip = 0;
 
         while (ip < chunk.code.size()) {
@@ -130,17 +134,42 @@ namespace slisp {
                     auto num_args = static_cast<std::size_t>(chunk.code[++ip]);
                     const auto func = pop();
 
-                    // TODO: Support closures in the future
-                    if (func->type != ValueType::Native_Function)
+                    if (func->type != ValueType::Native_Function && func->type != ValueType::Closure)
                         throw std::runtime_error("Unexpected type for call, expected Native Function");
 
-                    std::vector<Value*> args(num_args);
+                    // Handle Native Calls
+                    if (func->type == ValueType::Native_Function) {
+                        std::vector<Value*> args(num_args);
 
-                    for (int i = num_args - 1; i >= 0; --i) {
-                        args[i] = pop();
+                        for (int i = num_args - 1; i >= 0; --i) {
+                            args[i] = pop();
+                        }
+
+                        stack.push((*func->as.native_function)(args));
+                    } else {
+                        if (num_args != func->as.closure->num_args)
+                            throw std::runtime_error(std::format("Function call expected {} arguments but it was called with {}",
+                                func->as.closure->num_args, num_args));
+
+                        // TODO: Handle tail call optimization
+                        run_with_env(*func->as.closure->code_object, func->as.closure->captured_env);
                     }
+                    break;
+                }
 
-                    stack.push((*func->as.native_function)(args));
+                case Opcode::CLOSURE: {
+                    const auto code_object = pop();
+                    const auto num_args = static_cast<std::size_t>(chunk.code[++ip]);
+
+                    if (code_object->type != ValueType::Code)
+                        throw std::runtime_error(std::format("CLOSURE expected a code object, got {}", code_object->to_string()));
+
+                    const auto closure = new Closure();
+                    closure->code_object = code_object->as.code;
+                    closure->num_args = num_args;
+                    closure->captured_env = env;
+
+                    stack.push(Value::make_closure(closure));
                     break;
                 }
 
@@ -153,7 +182,7 @@ namespace slisp {
 
         if (stack.empty())
             return global_nil;
-        return pop();
+        return stack.top();
     }
 
     Value* VM::pop() {

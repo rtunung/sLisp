@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cassert>
+#include <format>
 #include <span>
 
 #include "vm/runtime/opcode.hpp"
@@ -144,13 +145,8 @@ namespace slisp {
         if (head->type == ExpressionType::SPECIAL_FORM)
             return compile_special_form(head->as.special_form, args, constants);
 
-        if (head->type == ExpressionType::SYMBOL) {
-            return compile_function_call(*head, args, constants);
-        }
 
-        throw CompilerError("NOT IMPLEMENTED");
-
-        return code;
+        return compile_function_call(*head, args, constants);
     }
 
     std::vector<uint8_t> compile_special_form(const SpecialForm spf, const std::span<ASTPtr> args, std::vector<Value *> &constants) {
@@ -212,8 +208,28 @@ namespace slisp {
                     if (i != args.size() - 1)
                         code.push_back(static_cast<uint8_t>(Opcode::POP));
                 }
-                
+
                 code.push_back(static_cast<uint8_t>(Opcode::DESTROY_ENV));
+
+                return code;
+            }
+
+            case SpecialForm::LAMBDA: {
+                if (args.size() != 2)
+                    throw CompilerError("'lambda' expects exactly two arguments");
+
+                const auto &argument_list = args[0];
+                if (argument_list->type != ExpressionType::LIST)
+                    throw CompilerError("The first argument for 'lambda' needs to be a list of symbols.");
+
+                auto *lambda_code = new Chunk();
+                const auto num_args = argument_list->as.list->size();
+
+                lambda_code->code.append_range(compile_lambda(*argument_list->as.list, *args[1], lambda_code->constants));
+
+                code.append_range(push_constant(Value::make_code_object(lambda_code), constants));
+                code.push_back(static_cast<uint8_t>(Opcode::CLOSURE));
+                code.push_back(static_cast<uint8_t>(num_args));
 
                 return code;
             }
@@ -239,6 +255,29 @@ namespace slisp {
         code.push_back(static_cast<uint8_t>(Opcode::CALL));
         code.push_back(static_cast<uint8_t>(args.size()));
 
+
+        return code;
+    }
+
+    std::vector<uint8_t> compile_lambda(const std::span<ASTPtr> args, const AST &epr, std::vector<Value *> &constants) {
+        std::vector<uint8_t> code;
+
+        code.push_back(static_cast<uint8_t>(Opcode::CREATE_ENV));
+
+        for (const auto &arg : args) {
+            if (arg->type != ExpressionType::SYMBOL)
+                throw CompilerError(std::format("Argument for lambda expression must be a symbol; at {}:{}",
+                    arg->position.line, arg->position.column));
+        }
+
+        for (int i = args.size() - 1; i >= 0; --i) {
+            code.append_range(push_constant(Value::make_symbol(*args[i]->as.symbol), constants));
+            code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
+        }
+
+        code.append_range(compile_expression(epr, constants));
+
+        code.push_back(static_cast<uint8_t>(Opcode::DESTROY_ENV));
 
         return code;
     }

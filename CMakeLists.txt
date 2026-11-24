@@ -21,6 +21,7 @@ add_library(sLispLib
         src/vm/runtime/environment.cpp
         src/vm/tools/diss.cpp
         src/vm/builtin/io.cpp
+        src/vm/builtin/debug.cpp
 )
 
 target_include_directories(sLispLib PUBLIC

@@ -6,6 +6,8 @@
 
 namespace slisp {
 
+    struct Value;
+
     struct Environment {
         Environment();
 

@@ -5,6 +5,9 @@
 #include "value.hpp"
 
 namespace slisp {
+
+    struct Value;
+
     struct Chunk {
         std::vector<std::uint8_t> code;
         std::vector<Value*> constants;

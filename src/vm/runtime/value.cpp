@@ -3,6 +3,7 @@
 #include <format>
 
 namespace slisp {
+
     std::string Value::to_string() const {
         switch (type) {
             case ValueType::Integer:
@@ -22,6 +23,13 @@ namespace slisp {
 
             case ValueType::Native_Function:
                 return "<native function>";
+
+            case ValueType::Code:
+                return "<code chunk>";
+
+            case ValueType::Closure: {
+                return std::format("<closure; args: {}>", as.closure->num_args);
+            }
 
             default:
                 return "Not implemented";
@@ -66,6 +74,20 @@ namespace slisp {
         const auto val = new Value();
         val->type = ValueType::Native_Function;
         val->as.native_function = native_function;
+        return val;
+    }
+
+    Value * Value::make_code_object(Chunk *code_object) {
+        const auto val = new Value();
+        val->type = ValueType::Code;
+        val->as.code = code_object;
+        return val;
+    }
+
+    Value * Value::make_closure(Closure *closure) {
+        const auto val = new Value();
+        val->type = ValueType::Closure;
+        val->as.closure = closure;
         return val;
     }
 
