@@ -11,10 +11,10 @@ namespace slisp {
     };
 
     Value* VM::run(const Chunk &chunk) {
-        return run_with_env(chunk, global_env);
+        return run_with_env(chunk, &global_env);
     }
 
-    Value * VM::run_with_env(const Chunk &chunk, Environment &env) {
+    Value * VM::run_with_env(const Chunk &chunk, Environment *env) {
         std::size_t ip = 0;
 
         while (ip < chunk.code.size()) {
@@ -27,12 +27,16 @@ namespace slisp {
                     stack.push(global_nil);
                     break;
 
+                case Opcode::POP:
+                    pop();
+                    break;
+
                 case Opcode::LOAD_NAME: {
                     const auto name = pop();
                     if (name->type != ValueType::Symbol)
                         throw std::runtime_error("invalid value for LOAD_NAME, expected Symbol");
 
-                    stack.push(env.get_value(*name->as.symbol));
+                    stack.push(env->get_value(*name->as.symbol));
                     break;
                 }
 
@@ -43,7 +47,7 @@ namespace slisp {
                     if (name->type != ValueType::Symbol)
                         throw std::runtime_error("invalid value for STORE_NAME, expected Symbol");
 
-                    env.symbols[*name->as.symbol] = val;
+                    env->symbols[*name->as.symbol] = val;
                     break;
                 }
 
@@ -104,6 +108,21 @@ namespace slisp {
                     if (!cond->as_bool())
                         ip += jump_length;
 
+                    break;
+                }
+
+                case Opcode::CREATE_ENV: {
+                    const auto new_env = new Environment();
+                    new_env->parent = env;
+                    env = new_env;
+                    break;
+                }
+
+                case Opcode::DESTROY_ENV: {
+                    if (env->parent == nullptr)
+                        throw std::runtime_error("The global environment cannot be destroyed");
+
+                    env = env->parent;
                     break;
                 }
 

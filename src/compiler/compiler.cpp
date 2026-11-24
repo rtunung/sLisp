@@ -168,6 +168,7 @@ namespace slisp {
                 code.append_range(compile_expression(*args[1], constants));
                 code.append_range(push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
+                code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
                 return code;
             }
 
@@ -199,8 +200,26 @@ namespace slisp {
                 return code;
             }
 
+            case SpecialForm::DO: {
+                if (args.empty())
+                    throw CompilerError("The 'do' special form expects at least one argument");
+
+                code.push_back(static_cast<uint8_t>(Opcode::CREATE_ENV));
+
+                for (std::size_t i = 0; i < args.size(); ++i) {
+                    code.append_range(compile_expression(*args[i], constants));
+
+                    if (i != args.size() - 1)
+                        code.push_back(static_cast<uint8_t>(Opcode::POP));
+                }
+                
+                code.push_back(static_cast<uint8_t>(Opcode::DESTROY_ENV));
+
+                return code;
+            }
+
             default: {
-                throw CompilerError("Not Implemented");
+                throw CompilerError("Special Form not implemented");
             }
         }
 

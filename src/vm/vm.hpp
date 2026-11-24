@@ -18,7 +18,7 @@ namespace slisp {
         Environment global_env;
         Value* global_nil;
 
-        Value* run_with_env(const Chunk &chunk, Environment &env);
+        Value* run_with_env(const Chunk &chunk, Environment *env);
         Value* pop();
     };
 

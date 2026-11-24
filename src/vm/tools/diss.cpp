@@ -23,7 +23,7 @@ namespace slisp {
                 }
                     break;
                 case Opcode::POP:
-                    ss << "POP" << "\n";
+                    ss << "POP";
                     break;
                 case Opcode::STORE_NAME:
                     ss << "STORE_NAME";
@@ -52,8 +52,17 @@ namespace slisp {
                 case Opcode::JUMP_IF_FALSE:
                     ss << "JUMP_IF_FALSE " << std::to_string(chunk.code[++i]);
                     break;
+                case Opcode::CREATE_ENV:
+                    ss << "CREATE_ENV";
+                    break;
+                case Opcode::DESTROY_ENV:
+                    ss << "DESTROY_ENV";
+                    break;
                 case Opcode::CALL:
                     ss << "CALL " << std::to_string(chunk.code[++i]);
+                    break;
+                case Opcode::CLOSURE:
+                    ss << "CLOSURE " << std::to_string(chunk.code[++i]);
                     break;
             }
             ss << "\n";
