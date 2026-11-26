@@ -51,10 +51,10 @@ TEST_CASE("symbols", "[lexer]") {
 }
 
 TEST_CASE("special forms", "[lexer]") {
-    Lexer lexer{"define lambda set if if-else quote do while"};
+    Lexer lexer{"define lambda set if if-else quote do while and or"};
     auto tokens = lexer.lex_all();
 
-    REQUIRE(tokens.size() == 9);
+    REQUIRE(tokens.size() == 11);
     CHECK(tokens[0].type == TokenType::DEFINE);
     CHECK(tokens[1].type == TokenType::LAMBDA);
     CHECK(tokens[2].type == TokenType::SET);
@@ -62,7 +62,9 @@ TEST_CASE("special forms", "[lexer]") {
     CHECK(tokens[5].type == TokenType::SPF_QUOTE);
     CHECK(tokens[6].type == TokenType::DO);
     CHECK(tokens[7].type == TokenType::WHILE);
-    CHECK(tokens[8].type == TokenType::END_OF_FILE);
+    CHECK(tokens[8].type == TokenType::AND);
+    CHECK(tokens[9].type == TokenType::OR);
+    CHECK(tokens[10].type == TokenType::END_OF_FILE);
 }
 
 TEST_CASE("complete expression", "[lexer]") {

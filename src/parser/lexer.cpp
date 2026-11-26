@@ -23,6 +23,8 @@ namespace slisp {
             case TokenType::END_OF_FILE: return "EOF";
             case TokenType::TRUE: return "#t";
             case TokenType::FALSE: return "#f";
+            case TokenType::AND: return "and";
+            case TokenType::OR: return "or";
         }
         return "Not a valid token";
     }
@@ -47,6 +49,10 @@ namespace slisp {
             return TokenType::WHILE;
         if (string == "quote")
             return TokenType::SPF_QUOTE;
+        if (string == "and")
+            return TokenType::AND;
+        if (string =="or")
+            return TokenType::OR;
 
         return TokenType::SYMBOL;
     }

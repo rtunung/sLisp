@@ -25,6 +25,8 @@ namespace slisp {
         IF,
         DO,
         WHILE,
+        AND,
+        OR,
     };
 
     struct AST;

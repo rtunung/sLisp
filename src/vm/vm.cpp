@@ -35,6 +35,10 @@ namespace slisp {
         return result;
     }
 
+    bool VM::stack_empty() const {
+        return stack.empty();
+    }
+
     Value* VM::run_with_env(const Chunk &chunk, Environment *env) {
         std::size_t ip = 0;
 
@@ -130,6 +134,17 @@ namespace slisp {
 
                     const auto cond = stack.top();
                     if (!cond->as_bool())
+                        ip += jump_length;
+
+                    break;
+                }
+
+                case Opcode::JUMP_IF_TRUE: {
+                    const auto jump_length = *reinterpret_cast<const std::int16_t*>(&chunk.code[++ip]);
+                    ip++;
+
+                    const auto cond = stack.top();
+                    if (cond->as_bool())
                         ip += jump_length;
 
                     break;

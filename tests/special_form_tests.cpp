@@ -189,3 +189,43 @@ TEST_CASE("Lambda edge cases", "[slisp][lambda]") {
         REQUIRE_THROWS(vm.run_string(program));
     }
 }
+
+TEST_CASE("Boolean operations", "[slisp][and][or]") {
+    VM vm;
+
+    SECTION("'and'") {
+        CHECK(eval_int(vm, "(and 1)") == 1);
+        CHECK(eval_int(vm, "(and 1 2)") == 2);
+        CHECK(eval_int(vm, "(and 1 2 3)") == 3);
+
+        CHECK(vm.run_string("(and #f 1 2 3)")->as_bool() == false);
+        CHECK(vm.run_string("(and 1 2 3 #f)")->as_bool() == false);
+        CHECK(vm.run_string("(and #f 1 2 3)")->type == ValueType::Boolean);
+
+        CHECK(vm.stack_empty());
+    }
+
+    SECTION("'or'") {
+        CHECK(eval_int(vm, "(or 1)") == 1);
+        CHECK(eval_int(vm, "(or 1 2)") == 1);
+        CHECK(eval_int(vm, "(or 1 2 3)") == 1);
+
+        CHECK(vm.run_string("(or #f #f #f)")->type == ValueType::Boolean);
+        CHECK(vm.run_string("(or #f #f #f)")->as_bool() == false);
+
+        CHECK(vm.stack_empty());
+    }
+
+    SECTION("'and' and 'or' edge-cases") {
+
+        auto e1 = vm.run_string("(and)");
+        CHECK(e1->type == ValueType::Boolean);
+        CHECK(e1->as_bool() == true);
+
+        auto e2 = vm.run_string("(or)");
+        CHECK(e2->type == ValueType::Boolean);
+        CHECK(e2->as_bool() == false);
+
+        CHECK(vm.stack_empty());
+    }
+}

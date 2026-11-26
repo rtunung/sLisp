@@ -33,6 +33,11 @@ namespace slisp {
             case TokenType::FALSE:
                 return AST::make_boolean(false, token.position);
 
+            case TokenType::AND:
+                return AST::make_special_form(SpecialForm::AND, token.position);
+            case TokenType::OR:
+                return AST::make_special_form(SpecialForm::OR, token.position);
+
             case TokenType::QUOTE: {
                 const auto val = new std::vector<ASTPtr>();
                 val->push_back(AST::make_special_form(SpecialForm::QUOTE, token.position));
@@ -77,6 +82,7 @@ namespace slisp {
             case TokenType::CLOSE_PAREN:
                 throw ParserError(std::format("Unexpected Closing Parenthesis at {}:{}",
                     token.position.line, token.position.column));
+
         }
 
         throw ParserError(std::format("Unknown Token at {}:{}",

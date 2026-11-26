@@ -16,14 +16,21 @@ namespace slisp {
     static std::array<std::uint8_t, 3> emit_jump(const std::int16_t relative_jump) {
         std::array<std::uint8_t, 3> code{};
         code[0] = static_cast<std::uint8_t>(Opcode::JUMP);
-        *reinterpret_cast<std::uint16_t *>(code.data() + 1) = relative_jump;
+        *reinterpret_cast<std::int16_t *>(code.data() + 1) = relative_jump;
         return code;
     }
 
     static std::array<std::uint8_t, 3> emit_jump_if_false(const std::int16_t relative_jump) {
         std::array<std::uint8_t, 3> code{};
         code[0] = static_cast<std::uint8_t>(Opcode::JUMP_IF_FALSE);
-        *reinterpret_cast<std::uint16_t *>(code.data() + 1) = relative_jump;
+        *reinterpret_cast<std::int16_t *>(code.data() + 1) = relative_jump;
+        return code;
+    }
+
+    static std::array<std::uint8_t, 3> emit_jump_if_true(const std::int16_t relative_jump) {
+        std::array<std::uint8_t, 3> code{};
+        code[0] = static_cast<std::uint8_t>(Opcode::JUMP_IF_TRUE);
+        *reinterpret_cast<std::int16_t *>(code.data() + 1) = relative_jump;
         return code;
     }
 
@@ -244,6 +251,68 @@ namespace slisp {
                 code.append_range(emit_push_constant(Value::make_code_object(lambda_code), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::CLOSURE));
                 code.push_back(static_cast<uint8_t>(num_args));
+
+                return code;
+            }
+
+            case SpecialForm::AND: {
+                if (args.empty()) {
+                    code.append_range(emit_push_constant(Value::make_boolean(true), constants));
+                    return code;
+                }
+
+                // indexes to the int16 jump sizes in the code
+                std::vector<std::size_t> jump_args;
+
+                for (std::size_t i = 0; i < args.size(); ++i) {
+
+                    if (i != 0)
+                        code.push_back(static_cast<uint8_t>(Opcode::POP));
+
+                    code.append_range(compile_expression(*args[i], constants));
+
+                    if (i != args.size() - 1) {
+                        // as the jump argument we save the current position in the code
+                        code.append_range(emit_jump_if_false(code.size() + 2));
+                        jump_args.push_back(code.size() - 2);
+                    }
+                }
+
+                // For each jump instruction we use the current position we saved and the full size of the code now
+                // to calculate the relative jump distance and update the jump instruction with the correct jump distance
+                for (std::size_t i = 0; i < jump_args.size(); ++i) {
+                    auto *jump_arg = reinterpret_cast<std::int16_t*>(code.data() + jump_args[i]);
+                    *jump_arg = code.size() - 1 - *jump_arg;
+                }
+
+                return code;
+            }
+
+            case SpecialForm::OR: {
+                if (args.empty()) {
+                    code.append_range(emit_push_constant(Value::make_boolean(false), constants));
+                    return code;
+                }
+
+                // Jump updated analogues to AND
+                std::vector<std::size_t> jump_args;
+
+                for (std::size_t i = 0; i < args.size(); ++i) {
+                    if (i != 0)
+                        code.push_back(static_cast<uint8_t>(Opcode::POP));
+
+                    code.append_range(compile_expression(*args[i], constants));
+
+                    if (i != args.size() - 1) {
+                        code.append_range(emit_jump_if_true(code.size() + 2));
+                        jump_args.push_back(code.size() - 2);
+                    }
+                }
+
+                for (std::size_t i = 0; i < jump_args.size(); ++i) {
+                    auto *jump_arg = reinterpret_cast<std::int16_t*>(code.data() + jump_args[i]);
+                    *jump_arg = code.size() - 1 - *jump_arg;
+                }
 
                 return code;
             }

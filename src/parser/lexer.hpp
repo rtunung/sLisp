@@ -27,6 +27,9 @@ namespace slisp {
         DO,             // do
         SPF_QUOTE,      // quote
 
+        AND,            // and
+        OR,             // or
+
         TRUE,           // #t
         FALSE,          // #f
 

@@ -50,6 +50,8 @@ namespace slisp {
                         return "(do)";
                     case SpecialForm::WHILE:
                         return "(while)";
+                    case SpecialForm::AND: return "(and)";
+                    case SpecialForm::OR: return "(or)";
                 }
             case ExpressionType::LIST: {
                 std::stringstream ss;
