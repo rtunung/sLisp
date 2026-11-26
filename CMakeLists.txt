@@ -18,6 +18,7 @@ add_library(sLispLib
         src/vm/tools/diss.cpp
         src/vm/builtin/io.cpp
         src/vm/builtin/debug.cpp
+        src/vm/builtin/base.cpp
 )
 
 target_include_directories(sLispLib PUBLIC

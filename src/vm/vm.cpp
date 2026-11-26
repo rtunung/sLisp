@@ -3,6 +3,7 @@
 #include <cassert>
 #include <format>
 
+#include "builtin/base.hpp"
 #include "builtin/debug.hpp"
 #include "builtin/io.hpp"
 #include "compiler/compiler.hpp"
@@ -11,6 +12,7 @@
 
 namespace slisp {
     VM::VM() : global_nil(Value::make_nil()) {
+        register_builtin_base(global_env);
         register_basic_io(global_env);
         register_builtin_debug(global_env);
     };
@@ -170,7 +172,7 @@ namespace slisp {
                     const auto func = pop();
 
                     if (func->type != ValueType::Native_Function && func->type != ValueType::Closure)
-                        throw std::runtime_error("Unexpected type for call, expected Native Function");
+                        throw std::runtime_error("Unexpected type for call, expected Native Function or Closure");
 
                     // Handle Native Calls
                     if (func->type == ValueType::Native_Function) {

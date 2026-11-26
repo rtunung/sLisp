@@ -42,6 +42,29 @@ namespace slisp {
         return true;
     }
 
+    bool Value::equal(const Value &a, const Value &b) {
+        if (&a == &b)
+            return true;
+
+        if (a.type != b.type)
+            return false;
+
+        switch (a.type) {
+            case ValueType::Integer:
+                return a.as.integer == b.as.integer;
+            case ValueType::String:
+                return a.as.string == b.as.string;
+            case ValueType::Symbol:
+                return a.as.symbol == b.as.symbol;
+            case ValueType::Nil:
+                return true;
+
+            // All other types like closures and lists are treated as references and are handled by the reference comparison
+            default:
+                return false;
+        }
+    }
+
     Value * Value::make_integer(const std::int64_t integer) {
         const auto val = new Value();
         val->type = ValueType::Integer;

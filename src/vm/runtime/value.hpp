@@ -54,6 +54,8 @@ namespace slisp {
         [[nodiscard]] std::string to_string() const;
         [[nodiscard]] bool as_bool() const;
 
+        static bool equal(const Value &a, const Value &b);
+
         static Value* make_integer(std::int64_t integer);
         static Value* make_boolean(bool boolean);
         static Value* make_string(const std::string &string);

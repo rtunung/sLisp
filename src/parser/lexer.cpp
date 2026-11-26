@@ -231,7 +231,7 @@ namespace slisp {
     }
 
     bool Lexer::is_allowed_symbol_char(char chr) {
-        static constexpr char allowed[] = {'+', '-', '/', '*', '&', '$', '%', '_', '?'};
+        static constexpr char allowed[] = {'+', '-', '/', '*', '&', '$', '%', '_', '?', '=', '<', '>'};
         return std::ranges::any_of(allowed, [chr](const char c) { return c == chr; });
     }
 }
