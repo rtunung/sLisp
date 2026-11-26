@@ -1,7 +1,6 @@
 #pragma once
 #include <stack>
 
-#include "runtime/chunk.hpp"
 #include "runtime/environment.hpp"
 #include "runtime/value.hpp"
 

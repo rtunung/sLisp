@@ -176,13 +176,33 @@ namespace slisp {
 
         switch (spf) {
             case SpecialForm::DEFINE: {
-                if (args.size() != 2)
-                    throw CompilerError("The 'define' special form expects exactly 2 arguments");
+
+                if (args.size() != 2 && args.size() != 3)
+                    throw CompilerError("The 'define' special form expects 2 or 3 arguments");
 
                 if (args[0]->type != ExpressionType::SYMBOL)
                     throw CompilerError("The 'define' special form expects a symbol as the first argument");
 
-                code.append_range(compile_expression(*args[1], constants));
+                // Check for functions definition. Example: (define f (x y) (+ x y))
+                if (args.size() == 3) {
+
+                    if (args[1]->type != ExpressionType::LIST)
+                        throw CompilerError("The 'define' special form for functions requires a list of parameters for the second argument");
+
+
+                    auto *lambda_code = new Chunk();
+                    const auto num_args = args[1]->as.list->size();
+
+                    lambda_code->code.append_range(compile_lambda(*args[1]->as.list, *args[2], lambda_code->constants));
+                    code.append_range(emit_push_constant(Value::make_code_object(lambda_code), constants));
+                    code.push_back(static_cast<uint8_t>(Opcode::CLOSURE));
+                    code.push_back(static_cast<uint8_t>(num_args));
+                }
+                // Default usage for define. Example: (define x 2)
+                else {
+                    code.append_range(compile_expression(*args[1], constants));
+                }
+
                 code.append_range(emit_push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
                 code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
