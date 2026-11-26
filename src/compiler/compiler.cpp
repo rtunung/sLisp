@@ -8,9 +8,23 @@
 #include "vm/runtime/opcode.hpp"
 
 namespace slisp {
-    static std::array<std::uint8_t, 2> push_constant(Value *value, std::vector<Value*> &constants) {
+    static std::array<std::uint8_t, 2> emit_push_constant(Value *value, std::vector<Value*> &constants) {
         const auto id = add_constant(value, constants);
         return {static_cast<std::uint8_t>(Opcode::PUSH_CONST), id};
+    }
+
+    static std::array<std::uint8_t, 3> emit_jump(const std::int16_t relative_jump) {
+        std::array<std::uint8_t, 3> code{};
+        code[0] = static_cast<std::uint8_t>(Opcode::JUMP);
+        *reinterpret_cast<std::uint16_t *>(code.data() + 1) = relative_jump;
+        return code;
+    }
+
+    static std::array<std::uint8_t, 3> emit_jump_if_false(const std::int16_t relative_jump) {
+        std::array<std::uint8_t, 3> code{};
+        code[0] = static_cast<std::uint8_t>(Opcode::JUMP_IF_FALSE);
+        *reinterpret_cast<std::uint16_t *>(code.data() + 1) = relative_jump;
+        return code;
     }
 
     Chunk compile(const AST &ast) {
@@ -25,21 +39,21 @@ namespace slisp {
 
         switch (expr.type) {
             case ExpressionType::INTEGER: {
-                code.append_range(push_constant(Value::make_integer(expr.as.integer), constants));
+                code.append_range(emit_push_constant(Value::make_integer(expr.as.integer), constants));
                 break;
             }
 
             case ExpressionType::BOOLEAN:
-                code.append_range(push_constant(Value::make_boolean(expr.as.boolean), constants));
+                code.append_range(emit_push_constant(Value::make_boolean(expr.as.boolean), constants));
                 break;
 
             case ExpressionType::STRING: {
-                code.append_range(push_constant(Value::make_string(*expr.as.string), constants));
+                code.append_range(emit_push_constant(Value::make_string(*expr.as.string), constants));
                 break;
             }
 
             case ExpressionType::SYMBOL: {
-                code.append_range(push_constant(Value::make_symbol(*expr.as.symbol), constants));
+                code.append_range(emit_push_constant(Value::make_symbol(*expr.as.symbol), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::LOAD_NAME));
                 break;
             }
@@ -75,7 +89,7 @@ namespace slisp {
         if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "+") {
 
             if (args.empty()) {
-                code.append_range(push_constant(Value::make_integer(0), constants));
+                code.append_range(emit_push_constant(Value::make_integer(0), constants));
                 return code;
             }
 
@@ -98,7 +112,7 @@ namespace slisp {
                 throw CompilerError("The '-' operator expects at least one argument");
 
             if (args.size() == 1) {
-                code.append_range(push_constant(Value::make_integer(0), constants));
+                code.append_range(emit_push_constant(Value::make_integer(0), constants));
                 code.append_range(compile_expression(*args[0], constants));
                 code.push_back(static_cast<uint8_t>(Opcode::MINUS));
             } else {
@@ -114,7 +128,7 @@ namespace slisp {
 
         if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "*") {
             if (args.empty()) {
-                code.append_range(push_constant(Value::make_integer(1), constants));
+                code.append_range(emit_push_constant(Value::make_integer(1), constants));
             } else {
                 code.append_range(compile_expression(*args[0], constants));
 
@@ -162,7 +176,7 @@ namespace slisp {
                     throw CompilerError("The 'define' special form expects a symbol as the first argument");
 
                 code.append_range(compile_expression(*args[1], constants));
-                code.append_range(push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
+                code.append_range(emit_push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
                 code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
                 return code;
@@ -182,12 +196,8 @@ namespace slisp {
                     false_code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
                 }
 
-                // TODO: make jumps also work for sizes above 255
-                true_code.push_back(static_cast<uint8_t>(Opcode::JUMP));
-                true_code.push_back(false_code.size());
-
-                condition_code.push_back(static_cast<uint8_t>(Opcode::JUMP_IF_FALSE));
-                condition_code.push_back(true_code.size());
+                true_code.append_range(emit_jump(false_code.size()));
+                condition_code.append_range(emit_jump_if_false(true_code.size()));
 
                 code.append_range(condition_code);
                 code.append_range(true_code);
@@ -227,7 +237,7 @@ namespace slisp {
 
                 lambda_code->code.append_range(compile_lambda(*argument_list->as.list, *args[1], lambda_code->constants));
 
-                code.append_range(push_constant(Value::make_code_object(lambda_code), constants));
+                code.append_range(emit_push_constant(Value::make_code_object(lambda_code), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::CLOSURE));
                 code.push_back(static_cast<uint8_t>(num_args));
 
@@ -271,7 +281,7 @@ namespace slisp {
         }
 
         for (int i = args.size() - 1; i >= 0; --i) {
-            code.append_range(push_constant(Value::make_symbol(*args[i]->as.symbol), constants));
+            code.append_range(emit_push_constant(Value::make_symbol(*args[i]->as.symbol), constants));
             code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
         }
 

@@ -46,12 +46,18 @@ namespace slisp {
                 case Opcode::PUSH_NIL:
                     ss << "PUSH_NIL";
                     break;
-                case Opcode::JUMP:
-                    ss << "JUMP " << std::to_string(chunk.code[++i]);
+                case Opcode::JUMP: {
+                    const auto jump_length = *reinterpret_cast<const std::int16_t*>(&chunk.code[++i]);
+                    i++;
+                    ss << "JUMP " << jump_length;
                     break;
-                case Opcode::JUMP_IF_FALSE:
-                    ss << "JUMP_IF_FALSE " << std::to_string(chunk.code[++i]);
+                }
+                case Opcode::JUMP_IF_FALSE: {
+                    const auto jump_length = *reinterpret_cast<const std::int16_t*>(&chunk.code[++i]);
+                    i++;
+                    ss << "JUMP_IF_FALSE " << jump_length;
                     break;
+                }
                 case Opcode::CREATE_ENV:
                     ss << "CREATE_ENV";
                     break;

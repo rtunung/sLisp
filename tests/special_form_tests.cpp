@@ -74,6 +74,11 @@ TEST_CASE("'if' Special Form", "[slisp][if]") {
             "(if (double 2) 1 42)";
         CHECK(eval_int(vm, program) == 1);
     }
+
+    SECTION("'if' without else branch") {
+        CHECK(eval_int(vm, "(if #t 1)") == 1);
+        CHECK(vm.run_string("(if #f 1)")->type == ValueType::Nil);
+    }
 }
 
 TEST_CASE("'lambda' Special Form", "[slisp][lambda][closure]") {

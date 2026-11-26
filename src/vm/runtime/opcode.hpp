@@ -42,11 +42,11 @@ namespace slisp {
         // Control Flow
 
         // Just Jump
-        // 2 Bytes: 1 Opcode, 1 jump length forward
+        // 3 Bytes: 1 Opcode, 2 jump length forward
         JUMP,
 
         // Pops the top of the stack and jumps if the value is nil or a false boolean
-        // 2 Bytes: 1 Opcode, 1 jump length forward
+        // 3 Bytes: 1 Opcode, 2 jump length forward
         JUMP_IF_FALSE,
 
         // Environment

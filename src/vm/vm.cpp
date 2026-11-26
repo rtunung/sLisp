@@ -117,15 +117,18 @@ namespace slisp {
                 }
 
                 case Opcode::JUMP: {
-                    const auto jump_length = static_cast<std::size_t>(chunk.code[++ip]);
+                    const auto jump_length = *reinterpret_cast<const std::int16_t*>(&chunk.code[++ip]);
+                    ip++;
                     ip += jump_length;
+
                     break;
                 }
 
                 case Opcode::JUMP_IF_FALSE: {
-                    const auto jump_length = static_cast<std::size_t>(chunk.code[++ip]);
-                    const auto cond = pop();
+                    const auto jump_length = *reinterpret_cast<const std::int16_t*>(&chunk.code[++ip]);
+                    ip++;
 
+                    const auto cond = pop();
                     if (!cond->as_bool())
                         ip += jump_length;
 
