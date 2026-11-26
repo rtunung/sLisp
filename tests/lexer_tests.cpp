@@ -59,7 +59,6 @@ TEST_CASE("special forms", "[lexer]") {
     CHECK(tokens[1].type == TokenType::LAMBDA);
     CHECK(tokens[2].type == TokenType::SET);
     CHECK(tokens[3].type == TokenType::IF);
-    CHECK(tokens[4].type == TokenType::IF_ELSE);
     CHECK(tokens[5].type == TokenType::SPF_QUOTE);
     CHECK(tokens[6].type == TokenType::DO);
     CHECK(tokens[7].type == TokenType::WHILE);

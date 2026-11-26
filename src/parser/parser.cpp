@@ -6,7 +6,7 @@
 namespace slisp {
     ParserError::ParserError(std::string const &message) : std::runtime_error(message) {}
 
-    Parser::Parser(Lexer lexer) : lexer(std::move(lexer)) { }
+    Parser::Parser(const std::string &str) : lexer(Lexer(str)) { }
 
     ASTPtr Parser::next() {
         return next(lexer.next());

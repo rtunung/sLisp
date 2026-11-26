@@ -54,21 +54,15 @@ int main() {
 
 
         try {
-            Parser parser{Lexer{line}};
-
             switch (repl_mode) {
                 case repl_mode::EVAL: {
-                    auto ast = parser.next();
-                    while (ast != nullptr) {
-                        auto chunk = compile(*ast);
-                        const auto result = vm.run(chunk);
-                        std::println("{}", result->to_string());
-                        ast = parser.next();
-                    }
+                    const auto result = vm.run_string(line);
+                    std::println("{}", result->to_string());
                     break;
                 }
 
                 case repl_mode::AST: {
+                    Parser parser{line};
                     auto result = parser.next();
                     while (result != nullptr) {
                         std::println("{}", result->to_string());
@@ -78,6 +72,7 @@ int main() {
                 }
 
                 case repl_mode::DISS: {
+                    Parser parser{line};
                     auto ast = parser.next();
                     while (ast != nullptr) {
                         auto chunk = compile(*ast);

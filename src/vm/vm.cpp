@@ -5,6 +5,8 @@
 
 #include "builtin/debug.hpp"
 #include "builtin/io.hpp"
+#include "compiler/compiler.hpp"
+#include "parser/parser.hpp"
 #include "runtime/opcode.hpp"
 
 namespace slisp {
@@ -16,6 +18,21 @@ namespace slisp {
     Value* VM::run(const Chunk &chunk) {
         run_with_env(chunk, &global_env);
         return pop();
+    }
+
+    Value* VM::run_string(const std::string &str) {
+        Parser parser(str);
+
+        auto expr = parser.next();
+        Value* result = nullptr;
+
+        while (expr != nullptr) {
+            Chunk chunk = compile(*expr);
+            result = run(chunk);
+            expr = parser.next();
+        }
+
+        return result;
     }
 
     Value* VM::run_with_env(const Chunk &chunk, Environment *env) {

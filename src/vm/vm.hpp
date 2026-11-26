@@ -13,6 +13,8 @@ namespace slisp {
 
         Value* run(const Chunk &chunk);
 
+        Value* run_string(const std::string &str);
+
     private:
         std::stack<Value*> stack;
         Environment global_env;

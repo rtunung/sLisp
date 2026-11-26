@@ -12,7 +12,7 @@ namespace slisp {
 
     class Parser {
     public:
-        explicit Parser(Lexer lexer);
+        explicit Parser(const std::string &str);
 
         ASTPtr next();
 
