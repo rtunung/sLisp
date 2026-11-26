@@ -128,7 +128,7 @@ namespace slisp {
                     const auto jump_length = *reinterpret_cast<const std::int16_t*>(&chunk.code[++ip]);
                     ip++;
 
-                    const auto cond = pop();
+                    const auto cond = stack.top();
                     if (!cond->as_bool())
                         ip += jump_length;
 

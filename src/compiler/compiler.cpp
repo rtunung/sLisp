@@ -187,9 +187,13 @@ namespace slisp {
                     throw CompilerError("The 'if' special form expects two or three arguments");
 
                 auto condition_code = compile_expression(*args[0], constants);
-                auto true_code = compile_expression(*args[1], constants);
-                std::vector<std::uint8_t> false_code;
 
+                std::vector<uint8_t> true_code;
+                true_code.push_back(static_cast<uint8_t>(Opcode::POP));
+                true_code.append_range(compile_expression(*args[1], constants));
+
+                std::vector<std::uint8_t> false_code;
+                false_code.push_back(static_cast<uint8_t>(Opcode::POP));
                 if (args.size() == 3) {
                     false_code.append_range(compile_expression(*args[2], constants));
                 } else {

@@ -45,7 +45,7 @@ namespace slisp {
         // 3 Bytes: 1 Opcode, 2 jump length forward
         JUMP,
 
-        // Pops the top of the stack and jumps if the value is nil or a false boolean
+        // Looks at the top of the stack and jumps if the value is nil or a false boolean
         // 3 Bytes: 1 Opcode, 2 jump length forward
         JUMP_IF_FALSE,
 
