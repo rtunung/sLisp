@@ -168,7 +168,13 @@ TEST_CASE("Advanced Lambda & Closures", "[slisp][lambda][closure]") {
     }
 
     SECTION("Recursion via 'define'") {
-        // TODO!: We need working if first!
+        std::string program =
+            "(define fib (lambda (x)"
+            "  (if (or (= x 1) (= x 2))"
+            "    1"
+            "    (+ (fib (- x 1)) (fib (- x 2)) ))))"
+            "(fib 6)";
+        CHECK(eval_int(vm, program) == 8);
     }
 }
 
