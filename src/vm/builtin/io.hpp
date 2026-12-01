@@ -4,6 +4,6 @@
 
 namespace slisp {
 
-    void register_basic_io(Environment &env);
+    void register_basic_io(Environment &env, GarbageCollector& gc);
 
 }

@@ -34,39 +34,41 @@ namespace slisp {
         return code;
     }
 
-    Chunk compile(const AST &ast) {
-        Chunk chunk;
+    Chunk* compile(const AST &ast, GarbageCollector &gc) {
+        const auto chunk = new Chunk();
+        chunk->marked = false;
+        gc.track_chunk(chunk);
 
-        chunk.code = compile_expression(ast, chunk.constants);
+        chunk->code = compile_expression(ast, chunk->constants, gc);
         return chunk;
     }
 
-    std::vector<uint8_t> compile_expression(const AST &expr, std::vector<Value *> &constants) {
+    std::vector<uint8_t> compile_expression(const AST &expr, std::vector<Value *> &constants, GarbageCollector &gc) {
         std::vector<uint8_t> code;
 
         switch (expr.type) {
             case ExpressionType::INTEGER: {
-                code.append_range(emit_push_constant(Value::make_integer(expr.as.integer), constants));
+                code.append_range(emit_push_constant(Value::make_integer(expr.as.integer, gc), constants));
                 break;
             }
 
             case ExpressionType::BOOLEAN:
-                code.append_range(emit_push_constant(Value::make_boolean(expr.as.boolean), constants));
+                code.append_range(emit_push_constant(Value::make_boolean(expr.as.boolean, gc), constants));
                 break;
 
             case ExpressionType::STRING: {
-                code.append_range(emit_push_constant(Value::make_string(*expr.as.string), constants));
+                code.append_range(emit_push_constant(Value::make_string(*expr.as.string, gc), constants));
                 break;
             }
 
             case ExpressionType::SYMBOL: {
-                code.append_range(emit_push_constant(Value::make_symbol(*expr.as.symbol), constants));
+                code.append_range(emit_push_constant(Value::make_symbol(*expr.as.symbol, gc), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::LOAD_NAME));
                 break;
             }
 
             case ExpressionType::LIST: {
-                code = compile_list(expr, constants);
+                code = compile_list(expr, constants, gc);
                 break;
             }
 
@@ -77,7 +79,7 @@ namespace slisp {
         return code;
     }
 
-    std::vector<uint8_t> compile_list(const AST &expr, std::vector<Value*> &constants) {
+    std::vector<uint8_t> compile_list(const AST &expr, std::vector<Value*> &constants, GarbageCollector &gc) {
         assert(expr.type == ExpressionType::LIST);
 
         const auto list = expr.as.list;
@@ -96,17 +98,17 @@ namespace slisp {
         if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "+") {
 
             if (args.empty()) {
-                code.append_range(emit_push_constant(Value::make_integer(0), constants));
+                code.append_range(emit_push_constant(Value::make_integer(0, gc), constants));
                 return code;
             }
 
-            code.append_range(compile_expression(*args[0], constants));
+            code.append_range(compile_expression(*args[0], constants, gc));
             if (args.size() > 1) {
-                code.append_range(compile_expression(*args[1], constants));
+                code.append_range(compile_expression(*args[1], constants, gc));
                 code.push_back(static_cast<uint8_t>(Opcode::PLUS));
 
                 for (std::size_t i = 2; i < args.size(); ++i) {
-                    code.append_range(compile_expression(*args[i], constants));
+                    code.append_range(compile_expression(*args[i], constants, gc));
                     code.push_back(static_cast<uint8_t>(Opcode::PLUS));
                 }
             }
@@ -119,13 +121,13 @@ namespace slisp {
                 throw CompilerError("The '-' operator expects at least one argument");
 
             if (args.size() == 1) {
-                code.append_range(emit_push_constant(Value::make_integer(0), constants));
-                code.append_range(compile_expression(*args[0], constants));
+                code.append_range(emit_push_constant(Value::make_integer(0, gc), constants));
+                code.append_range(compile_expression(*args[0], constants, gc));
                 code.push_back(static_cast<uint8_t>(Opcode::MINUS));
             } else {
-                code.append_range(compile_expression(*args[0], constants));
+                code.append_range(compile_expression(*args[0], constants, gc));
                 for (std::size_t i = 1; i < args.size(); ++i) {
-                    code.append_range(compile_expression(*args[i], constants));
+                    code.append_range(compile_expression(*args[i], constants, gc));
                     code.push_back(static_cast<uint8_t>(Opcode::MINUS));
                 }
             }
@@ -135,13 +137,13 @@ namespace slisp {
 
         if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "*") {
             if (args.empty()) {
-                code.append_range(emit_push_constant(Value::make_integer(1), constants));
+                code.append_range(emit_push_constant(Value::make_integer(1, gc), constants));
             } else {
-                code.append_range(compile_expression(*args[0], constants));
+                code.append_range(compile_expression(*args[0], constants, gc));
 
                 if (args.size() > 1) {
                     for (std::size_t i = 1; i < args.size(); ++i) {
-                        code.append_range(compile_expression(*args[i], constants));
+                        code.append_range(compile_expression(*args[i], constants, gc));
                         code.push_back(static_cast<uint8_t>(Opcode::MULTIPLY));
                     }
                 }
@@ -154,9 +156,9 @@ namespace slisp {
             if (args.size() < 2)
                 throw CompilerError("The '/' operator expects at least two arguments");
 
-            code.append_range(compile_expression(*args[0], constants));
+            code.append_range(compile_expression(*args[0], constants, gc));
             for (std::size_t i = 1; i < args.size(); ++i) {
-                code.append_range(compile_expression(*args[i], constants));
+                code.append_range(compile_expression(*args[i], constants, gc));
                 code.push_back(static_cast<uint8_t>(Opcode::DIVIDE));
             }
 
@@ -164,13 +166,14 @@ namespace slisp {
         }
 
         if (head->type == ExpressionType::SPECIAL_FORM)
-            return compile_special_form(head->as.special_form, args, constants);
+            return compile_special_form(head->as.special_form, args, constants, gc);
 
 
-        return compile_function_call(*head, args, constants);
+        return compile_function_call(*head, args, constants, gc);
     }
 
-    std::vector<uint8_t> compile_special_form(const SpecialForm spf, const std::span<ASTPtr> args, std::vector<Value *> &constants) {
+    std::vector<uint8_t> compile_special_form(const SpecialForm spf, const std::span<ASTPtr> args, std::vector<Value *> &constants,
+        GarbageCollector &gc) {
 
         std::vector<uint8_t> code;
 
@@ -191,19 +194,21 @@ namespace slisp {
 
 
                     auto *lambda_code = new Chunk();
+                    lambda_code->marked = false;
+                    gc.track_chunk(lambda_code);
                     const auto num_args = args[1]->as.list->size();
 
-                    lambda_code->code.append_range(compile_lambda(*args[1]->as.list, *args[2], lambda_code->constants));
-                    code.append_range(emit_push_constant(Value::make_code_object(lambda_code), constants));
+                    lambda_code->code.append_range(compile_lambda(*args[1]->as.list, *args[2], lambda_code->constants, gc));
+                    code.append_range(emit_push_constant(Value::make_code_object(lambda_code, gc), constants));
                     code.push_back(static_cast<uint8_t>(Opcode::CLOSURE));
                     code.push_back(static_cast<uint8_t>(num_args));
                 }
                 // Default usage for define. Example: (define x 2)
                 else {
-                    code.append_range(compile_expression(*args[1], constants));
+                    code.append_range(compile_expression(*args[1], constants, gc));
                 }
 
-                code.append_range(emit_push_constant(Value::make_symbol(*args[0]->as.symbol), constants));
+                code.append_range(emit_push_constant(Value::make_symbol(*args[0]->as.symbol, gc), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
                 code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
                 return code;
@@ -213,16 +218,16 @@ namespace slisp {
                 if (args.size() != 2 && args.size() != 3)
                     throw CompilerError("The 'if' special form expects two or three arguments");
 
-                auto condition_code = compile_expression(*args[0], constants);
+                auto condition_code = compile_expression(*args[0], constants, gc);
 
                 std::vector<uint8_t> true_code;
                 true_code.push_back(static_cast<uint8_t>(Opcode::POP));
-                true_code.append_range(compile_expression(*args[1], constants));
+                true_code.append_range(compile_expression(*args[1], constants, gc));
 
                 std::vector<std::uint8_t> false_code;
                 false_code.push_back(static_cast<uint8_t>(Opcode::POP));
                 if (args.size() == 3) {
-                    false_code.append_range(compile_expression(*args[2], constants));
+                    false_code.append_range(compile_expression(*args[2], constants, gc));
                 } else {
                     false_code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
                 }
@@ -244,7 +249,7 @@ namespace slisp {
                 code.push_back(static_cast<uint8_t>(Opcode::CREATE_ENV));
 
                 for (std::size_t i = 0; i < args.size(); ++i) {
-                    code.append_range(compile_expression(*args[i], constants));
+                    code.append_range(compile_expression(*args[i], constants, gc));
 
                     if (i != args.size() - 1)
                         code.push_back(static_cast<uint8_t>(Opcode::POP));
@@ -264,11 +269,13 @@ namespace slisp {
                     throw CompilerError("The first argument for 'lambda' needs to be a list of symbols.");
 
                 auto *lambda_code = new Chunk();
+                lambda_code->marked = false;
+                gc.track_chunk(lambda_code);
                 const auto num_args = argument_list->as.list->size();
 
-                lambda_code->code.append_range(compile_lambda(*argument_list->as.list, *args[1], lambda_code->constants));
+                lambda_code->code.append_range(compile_lambda(*argument_list->as.list, *args[1], lambda_code->constants,gc));
 
-                code.append_range(emit_push_constant(Value::make_code_object(lambda_code), constants));
+                code.append_range(emit_push_constant(Value::make_code_object(lambda_code, gc), constants));
                 code.push_back(static_cast<uint8_t>(Opcode::CLOSURE));
                 code.push_back(static_cast<uint8_t>(num_args));
 
@@ -277,7 +284,7 @@ namespace slisp {
 
             case SpecialForm::AND: {
                 if (args.empty()) {
-                    code.append_range(emit_push_constant(Value::make_boolean(true), constants));
+                    code.append_range(emit_push_constant(Value::make_boolean(true, gc), constants));
                     return code;
                 }
 
@@ -289,7 +296,7 @@ namespace slisp {
                     if (i != 0)
                         code.push_back(static_cast<uint8_t>(Opcode::POP));
 
-                    code.append_range(compile_expression(*args[i], constants));
+                    code.append_range(compile_expression(*args[i], constants, gc));
 
                     if (i != args.size() - 1) {
                         // as the jump argument we save the current position in the code
@@ -310,7 +317,7 @@ namespace slisp {
 
             case SpecialForm::OR: {
                 if (args.empty()) {
-                    code.append_range(emit_push_constant(Value::make_boolean(false), constants));
+                    code.append_range(emit_push_constant(Value::make_boolean(false, gc), constants));
                     return code;
                 }
 
@@ -321,7 +328,7 @@ namespace slisp {
                     if (i != 0)
                         code.push_back(static_cast<uint8_t>(Opcode::POP));
 
-                    code.append_range(compile_expression(*args[i], constants));
+                    code.append_range(compile_expression(*args[i], constants, gc));
 
                     if (i != args.size() - 1) {
                         code.append_range(emit_jump_if_true(code.size() + 2));
@@ -345,24 +352,23 @@ namespace slisp {
         throw CompilerError("NOT IMPLEMENTED");
     }
 
-    std::vector<uint8_t> compile_function_call(const AST &head, const std::span<ASTPtr> args,
-        std::vector<Value *> &constants) {
-
+    std::vector<uint8_t> compile_function_call(const AST &head, const std::span<ASTPtr> args, std::vector<Value *> &constants,
+        GarbageCollector &gc) {
         std::vector<uint8_t> code;
 
         for (auto &arg : args) {
-            code.append_range(compile_expression(*arg, constants));
+            code.append_range(compile_expression(*arg, constants, gc));
         }
 
-        code.append_range(compile_expression(head, constants));
+        code.append_range(compile_expression(head, constants, gc));
         code.push_back(static_cast<uint8_t>(Opcode::CALL));
         code.push_back(static_cast<uint8_t>(args.size()));
-
 
         return code;
     }
 
-    std::vector<uint8_t> compile_lambda(const std::span<ASTPtr> args, const AST &epr, std::vector<Value *> &constants) {
+    std::vector<uint8_t> compile_lambda(const std::span<ASTPtr> args, const AST &epr, std::vector<Value *> &constants,
+        GarbageCollector &gc) {
         std::vector<uint8_t> code;
 
         code.push_back(static_cast<uint8_t>(Opcode::CREATE_ENV));
@@ -374,11 +380,11 @@ namespace slisp {
         }
 
         for (int i = args.size() - 1; i >= 0; --i) {
-            code.append_range(emit_push_constant(Value::make_symbol(*args[i]->as.symbol), constants));
+            code.append_range(emit_push_constant(Value::make_symbol(*args[i]->as.symbol, gc), constants));
             code.push_back(static_cast<uint8_t>(Opcode::STORE_NAME));
         }
 
-        code.append_range(compile_expression(epr, constants));
+        code.append_range(compile_expression(epr, constants, gc));
 
         code.push_back(static_cast<uint8_t>(Opcode::DESTROY_ENV));
 

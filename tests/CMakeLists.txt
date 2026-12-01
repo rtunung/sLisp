@@ -14,6 +14,7 @@ add_executable(sLispTests
         math_tests.cpp
         util/util.cpp
         util/util.hpp
+        gc_tests.cpp
 )
 
 target_link_libraries(sLispTests PRIVATE

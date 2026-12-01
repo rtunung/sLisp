@@ -19,6 +19,7 @@ add_library(sLispLib
         src/vm/builtin/io.cpp
         src/vm/builtin/debug.cpp
         src/vm/builtin/base.cpp
+        src/vm/runtime/gc.cpp
 )
 
 target_include_directories(sLispLib PUBLIC
@@ -31,6 +32,13 @@ add_executable(sLisp
 )
 
 target_link_libraries(sLisp PRIVATE sLispLib)
+
+option(USE_ASAN "Enable AddressSanitizer" ON)
+if(USE_ASAN)
+    message(STATUS "AddressSanitizer enabled")
+    add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address)
+endif()
 
 # Testing
 add_subdirectory(tests)

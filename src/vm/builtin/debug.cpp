@@ -5,9 +5,9 @@
 #include "vm/tools/diss.hpp"
 
 namespace slisp {
-    void register_builtin_debug(Environment &env) {
+    void register_builtin_debug(Environment &env, GarbageCollector &gc) {
 
-        const auto diss = new NativeFunction([](const std::span<Value*> args) {
+        const auto diss = new NativeFunction([&gc](const std::span<Value*> args) {
             if (args.size() != 1)
                 throw std::runtime_error("Expected 1 argument but got " + std::to_string(args.size()));
             if (args[0]->type != ValueType::Closure)
@@ -15,8 +15,8 @@ namespace slisp {
 
             std::cout << disassemble(*args[0]->as.closure->code_object);
 
-            return Value::make_nil();
+            return Value::make_nil(gc);
         });
-        env.symbols["diss"] = Value::make_native_function(diss);
+        env.symbols["diss"] = Value::make_native_function(diss, gc);
     }
 }

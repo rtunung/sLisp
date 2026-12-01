@@ -5,9 +5,9 @@
 #include <print>
 
 namespace slisp {
-    void register_basic_io(Environment &env) {
+    void register_basic_io(Environment &env, GarbageCollector &gc) {
 
-        auto *println = new NativeFunction([](const std::span<Value*>args) {
+        auto *println = new NativeFunction([&gc](const std::span<Value*>args) {
             for (const auto &arg : args) {
                 if (arg->type == ValueType::String)
                     std::cout << *arg->as.string;
@@ -16,11 +16,11 @@ namespace slisp {
             }
             std::cout << std::endl;
 
-            return Value::make_nil();
+            return Value::make_nil(gc);
         });
-        env.symbols["println"] = Value::make_native_function(println);
+        env.symbols["println"] = Value::make_native_function(println, gc);
 
-        auto *readln = new NativeFunction([](const std::span<Value*>args) {
+        auto *readln = new NativeFunction([&gc](const std::span<Value*>args) {
 
             if (!args.empty())
                 throw std::runtime_error("'readln' takes no arguments");
@@ -28,8 +28,8 @@ namespace slisp {
             std::string line;
             std::getline(std::cin, line);
 
-            return Value::make_string(line);
+            return Value::make_string(line, gc);
         });
-        env.symbols["readln"] = Value::make_native_function(readln);
+        env.symbols["readln"] = Value::make_native_function(readln, gc);
     }
 }

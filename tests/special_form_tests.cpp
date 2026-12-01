@@ -176,6 +176,7 @@ TEST_CASE("Advanced Lambda & Closures", "[slisp][lambda][closure]") {
             "(fib 6)";
         CHECK(eval_int(vm, program) == 8);
     }
+
 }
 
 TEST_CASE("Lambda edge cases", "[slisp][lambda]") {

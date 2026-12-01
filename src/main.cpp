@@ -73,10 +73,11 @@ int main() {
 
                 case repl_mode::DISS: {
                     Parser parser{line};
+                    GarbageCollector gc;
                     auto ast = parser.next();
                     while (ast != nullptr) {
-                        auto chunk = compile(*ast);
-                        std::println("{}", disassemble(chunk));
+                        auto chunk = compile(*ast, gc);
+                        std::println("{}", disassemble(*chunk));
                         ast = parser.next();
                     }
                 }
