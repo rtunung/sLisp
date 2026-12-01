@@ -50,15 +50,6 @@ namespace slisp {
         JUMP_IF_FALSE,
         JUMP_IF_TRUE,
 
-        // Environment
-
-        // Creates a new environment with the current one as parent
-        // 1 Byte
-        CREATE_ENV,
-
-        // Destroys the current environment and changes the current one to the parent one
-        // 1 Byte
-        DESTROY_ENV,
 
         // Functions
 

@@ -246,16 +246,12 @@ namespace slisp {
                 if (args.empty())
                     throw CompilerError("The 'do' special form expects at least one argument");
 
-                code.push_back(static_cast<uint8_t>(Opcode::CREATE_ENV));
-
                 for (std::size_t i = 0; i < args.size(); ++i) {
                     code.append_range(compile_expression(*args[i], constants, gc));
 
                     if (i != args.size() - 1)
                         code.push_back(static_cast<uint8_t>(Opcode::POP));
                 }
-
-                code.push_back(static_cast<uint8_t>(Opcode::DESTROY_ENV));
 
                 return code;
             }
@@ -371,8 +367,6 @@ namespace slisp {
         GarbageCollector &gc) {
         std::vector<uint8_t> code;
 
-        code.push_back(static_cast<uint8_t>(Opcode::CREATE_ENV));
-
         for (const auto &arg : args) {
             if (arg->type != ExpressionType::SYMBOL)
                 throw CompilerError(std::format("Argument for lambda expression must be a symbol; at {}:{}",
@@ -385,8 +379,6 @@ namespace slisp {
         }
 
         code.append_range(compile_expression(epr, constants, gc));
-
-        code.push_back(static_cast<uint8_t>(Opcode::DESTROY_ENV));
 
         return code;
     }

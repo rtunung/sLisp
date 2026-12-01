@@ -64,12 +64,6 @@ namespace slisp {
                     ss << "JUMP_IF_TRUE " << jump_length;
                     break;
                 }
-                case Opcode::CREATE_ENV:
-                    ss << "CREATE_ENV";
-                    break;
-                case Opcode::DESTROY_ENV:
-                    ss << "DESTROY_ENV";
-                    break;
                 case Opcode::CALL:
                     ss << "CALL " << std::to_string(chunk.code[++i]);
                     break;

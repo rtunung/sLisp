@@ -171,28 +171,6 @@ namespace slisp {
                     break;
                 }
 
-                case Opcode::CREATE_ENV: {
-                    // DEPRECATED: REMOVE LATER
-                    /**
-                    const auto new_env = new Environment();
-                    new_env->parent = env;
-                    gc.track_env(new_env);
-                    env = new_env;
-                    */
-                    break;
-                }
-
-                case Opcode::DESTROY_ENV: {
-                    // DEPRECATED: REMOVE LATER
-                    /**
-                    if (env->parent == nullptr)
-                        throw std::runtime_error("The global environment cannot be destroyed");
-
-                    env = env->parent;
-                    */
-                    break;
-                }
-
                 case Opcode::CALL: {
                     auto num_args = static_cast<std::size_t>(chunk->code[++ip]);
                     const auto func = pop();
