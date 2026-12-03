@@ -98,41 +98,18 @@ void slisp::GarbageCollector::mark_chunk(Chunk *chunk) {
 }
 
 void slisp::GarbageCollector::sweep() {
-
-    // Sweep envs
-
-    for (auto it = tracked_environments.begin(); it != tracked_environments.end();) {
-        if (!(*it)->marked) {
-            delete *it;
-            it = tracked_environments.erase(it);
-        } else {
-            (*it)->marked = false;
-            ++it;
+    auto sweep_logic = [](auto *obj) {
+        if (!obj->marked) {
+            delete obj;
+            return true;
         }
-    }
+        obj->marked = false;
+        return false;
+    };
 
-
-    // Sweep values
-    for (auto it = tracked_values.begin(); it != tracked_values.end();) {
-        if (!(*it)->marked) {
-            delete *it;
-            it = tracked_values.erase(it);
-        } else {
-            (*it)->marked = false;
-            ++it;
-        }
-    }
-
-    // Sweep Chunks
-    for (auto it = tracked_chunks.begin(); it != tracked_chunks.end();) {
-        if (!(*it)->marked) {
-            delete *it;
-            it = tracked_chunks.erase(it);
-        } else {
-            (*it)->marked = false;
-            ++it;
-        }
-    }
+    std::erase_if(tracked_environments, sweep_logic);
+    std::erase_if(tracked_values, sweep_logic);
+    std::erase_if(tracked_chunks, sweep_logic);
 }
 
 void slisp::GarbageCollector::sweep_all() {
