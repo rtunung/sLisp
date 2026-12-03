@@ -27,6 +27,11 @@ namespace slisp {
         WHILE,
         AND,
         OR,
+
+        ADD,
+        SUB,
+        MUL,
+        DIV
     };
 
     struct AST;

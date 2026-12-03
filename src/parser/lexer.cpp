@@ -53,6 +53,14 @@ namespace slisp {
             return TokenType::AND;
         if (string =="or")
             return TokenType::OR;
+        if (string == "+")
+            return TokenType::PLUS;
+        if (string == "-")
+            return TokenType::MINUS;
+        if (string == "*")
+            return TokenType::ASTERISK;
+        if (string == "/")
+            return TokenType::SLASH;
 
         return TokenType::SYMBOL;
     }

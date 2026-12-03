@@ -83,87 +83,14 @@ namespace slisp {
 
         const auto list = expr.as.list;
 
-        std::vector<uint8_t> code;
-
         if (list->empty()) {
+            std::vector<uint8_t> code;
             code.push_back(static_cast<uint8_t>(Opcode::PUSH_NIL));
             return code;
         }
 
         const auto &head = list->front();
         const auto args = std::span{list->data() + 1, list->size() - 1};
-
-        // Handle Math operations
-        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "+") {
-
-            if (args.empty()) {
-                code.append_range(emit_push_constant(Value::make_integer(0, gc), constants));
-                return code;
-            }
-
-            code.append_range(compile_expression(*args[0], constants, gc));
-            if (args.size() > 1) {
-                code.append_range(compile_expression(*args[1], constants, gc));
-                code.push_back(static_cast<uint8_t>(Opcode::PLUS));
-
-                for (std::size_t i = 2; i < args.size(); ++i) {
-                    code.append_range(compile_expression(*args[i], constants, gc));
-                    code.push_back(static_cast<uint8_t>(Opcode::PLUS));
-                }
-            }
-
-            return code;
-        }
-
-        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "-") {
-            if (args.empty())
-                throw CompilerError("The '-' operator expects at least one argument");
-
-            if (args.size() == 1) {
-                code.append_range(emit_push_constant(Value::make_integer(0, gc), constants));
-                code.append_range(compile_expression(*args[0], constants, gc));
-                code.push_back(static_cast<uint8_t>(Opcode::MINUS));
-            } else {
-                code.append_range(compile_expression(*args[0], constants, gc));
-                for (std::size_t i = 1; i < args.size(); ++i) {
-                    code.append_range(compile_expression(*args[i], constants, gc));
-                    code.push_back(static_cast<uint8_t>(Opcode::MINUS));
-                }
-            }
-
-            return code;
-        }
-
-        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "*") {
-            if (args.empty()) {
-                code.append_range(emit_push_constant(Value::make_integer(1, gc), constants));
-            } else {
-                code.append_range(compile_expression(*args[0], constants, gc));
-
-                if (args.size() > 1) {
-                    for (std::size_t i = 1; i < args.size(); ++i) {
-                        code.append_range(compile_expression(*args[i], constants, gc));
-                        code.push_back(static_cast<uint8_t>(Opcode::MULTIPLY));
-                    }
-                }
-            }
-
-            return code;
-        }
-
-        if (head->type == ExpressionType::SYMBOL && *head->as.symbol == "/") {
-            if (args.size() < 2)
-                throw CompilerError("The '/' operator expects at least two arguments");
-
-            code.append_range(compile_expression(*args[0], constants, gc));
-            for (std::size_t i = 1; i < args.size(); ++i) {
-                code.append_range(compile_expression(*args[i], constants, gc));
-                code.push_back(static_cast<uint8_t>(Opcode::DIVIDE));
-            }
-
-            return code;
-        }
-
         if (head->type == ExpressionType::SPECIAL_FORM)
             return compile_special_form(head->as.special_form, args, constants, gc);
 
@@ -330,6 +257,77 @@ namespace slisp {
                 for (std::size_t i = 0; i < jump_args.size(); ++i) {
                     auto *jump_arg = reinterpret_cast<std::int16_t*>(code.data() + jump_args[i]);
                     *jump_arg = code.size() - 1 - *jump_arg;
+                }
+
+                return code;
+            }
+
+            // Math Operations
+
+            case SpecialForm::ADD: {
+                if (args.empty()) {
+                    code.append_range(emit_push_constant(Value::make_integer(0, gc), constants));
+                    return code;
+                }
+
+                code.append_range(compile_expression(*args[0], constants, gc));
+                if (args.size() > 1) {
+                    code.append_range(compile_expression(*args[1], constants, gc));
+                    code.push_back(static_cast<uint8_t>(Opcode::PLUS));
+
+                    for (std::size_t i = 2; i < args.size(); ++i) {
+                        code.append_range(compile_expression(*args[i], constants, gc));
+                        code.push_back(static_cast<uint8_t>(Opcode::PLUS));
+                    }
+                }
+
+                return code;
+            }
+
+            case SpecialForm::SUB: {
+                if (args.empty())
+                    throw CompilerError("The '-' operator expects at least one argument");
+
+                if (args.size() == 1) {
+                    code.append_range(emit_push_constant(Value::make_integer(0, gc), constants));
+                    code.append_range(compile_expression(*args[0], constants, gc));
+                    code.push_back(static_cast<uint8_t>(Opcode::MINUS));
+                } else {
+                    code.append_range(compile_expression(*args[0], constants, gc));
+                    for (std::size_t i = 1; i < args.size(); ++i) {
+                        code.append_range(compile_expression(*args[i], constants, gc));
+                        code.push_back(static_cast<uint8_t>(Opcode::MINUS));
+                    }
+                }
+
+                return code;
+            }
+
+            case SpecialForm::MUL: {
+                if (args.empty()) {
+                    code.append_range(emit_push_constant(Value::make_integer(1, gc), constants));
+                } else {
+                    code.append_range(compile_expression(*args[0], constants, gc));
+
+                    if (args.size() > 1) {
+                        for (std::size_t i = 1; i < args.size(); ++i) {
+                            code.append_range(compile_expression(*args[i], constants, gc));
+                            code.push_back(static_cast<uint8_t>(Opcode::MULTIPLY));
+                        }
+                    }
+                }
+
+                return code;
+            }
+
+            case SpecialForm::DIV: {
+                if (args.size() < 2)
+                    throw CompilerError("The '/' operator expects at least two arguments");
+
+                code.append_range(compile_expression(*args[0], constants, gc));
+                for (std::size_t i = 1; i < args.size(); ++i) {
+                    code.append_range(compile_expression(*args[i], constants, gc));
+                    code.push_back(static_cast<uint8_t>(Opcode::DIVIDE));
                 }
 
                 return code;

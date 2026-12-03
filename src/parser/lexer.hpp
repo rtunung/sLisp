@@ -33,6 +33,11 @@ namespace slisp {
         TRUE,           // #t
         FALSE,          // #f
 
+        PLUS,           // +
+        MINUS,          // -
+        ASTERISK,       // *
+        SLASH,          // /
+
         END_OF_FILE    // \0
     };
 

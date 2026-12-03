@@ -82,7 +82,14 @@ namespace slisp {
             case TokenType::CLOSE_PAREN:
                 throw ParserError(std::format("Unexpected Closing Parenthesis at {}:{}",
                     token.position.line, token.position.column));
-
+            case TokenType::PLUS:
+                return AST::make_special_form(SpecialForm::ADD, token.position);
+            case TokenType::MINUS:
+                return AST::make_special_form(SpecialForm::SUB, token.position);
+            case TokenType::ASTERISK:
+                return AST::make_special_form(SpecialForm::MUL, token.position);
+            case TokenType::SLASH:
+                return AST::make_special_form(SpecialForm::DIV, token.position);
         }
 
         throw ParserError(std::format("Unknown Token at {}:{}",

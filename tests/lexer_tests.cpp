@@ -40,8 +40,8 @@ TEST_CASE("symbols", "[lexer]") {
     REQUIRE(tokens.size() == 5);
     CHECK(tokens[0].type == TokenType::SYMBOL);
     CHECK(tokens[1].type == TokenType::SYMBOL);
-    CHECK(tokens[2].type == TokenType::SYMBOL);
-    CHECK(tokens[3].type == TokenType::SYMBOL);
+    CHECK(tokens[2].type == TokenType::PLUS);
+    CHECK(tokens[3].type == TokenType::ASTERISK);
     CHECK(tokens[4].type == TokenType::END_OF_FILE);
 
     CHECK(tokens[0].lexeme == "variable");
