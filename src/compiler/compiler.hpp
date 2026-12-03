@@ -19,5 +19,7 @@ namespace slisp {
     std::vector<uint8_t> compile_function_call(const AST &head, std::span<ASTPtr> args, std::vector<Value*> &constants, GarbageCollector &gc);
     std::vector<uint8_t> compile_lambda(std::span<ASTPtr> args, const AST &epr, std::vector<Value*> &constants, GarbageCollector &gc);
 
+    Value* compile_ast_to_value(const AST &expr, GarbageCollector &gc);
+
     std::uint8_t add_constant(Value* value, std::vector<Value*> &constants);
 }

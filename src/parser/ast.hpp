@@ -34,6 +34,8 @@ namespace slisp {
         DIV
     };
 
+    std::string spf_to_string(SpecialForm special_form);
+
     struct AST;
     typedef std::unique_ptr<AST> ASTPtr;
 

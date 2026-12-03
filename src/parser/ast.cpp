@@ -4,6 +4,25 @@
 #include <sstream>
 
 namespace slisp {
+    std::string spf_to_string(const SpecialForm special_form) {
+        switch (special_form) {
+            case SpecialForm::DEFINE: return "define";
+            case SpecialForm::SET: return "set";
+            case SpecialForm::LAMBDA: return "lambda";
+            case SpecialForm::QUOTE: return "quote";
+            case SpecialForm::IF: return "if";
+            case SpecialForm::DO: return "do";
+            case SpecialForm::WHILE: return "while";
+            case SpecialForm::AND: return "and";
+            case SpecialForm::OR:  return "or";
+            case SpecialForm::ADD: return "+";
+            case SpecialForm::SUB: return "-";
+            case SpecialForm::MUL: return "*";
+            case SpecialForm::DIV: return "/";
+        }
+        throw std::runtime_error("Unknown special form");
+    }
+
     AST::AST(const Position position) : type(ExpressionType::INTEGER), as(0), position(position) {
     }
 
@@ -35,24 +54,8 @@ namespace slisp {
             case ExpressionType::STRING:
                 return std::format("(String: \"{}\")", *as.string);
             case ExpressionType::SPECIAL_FORM:
-                switch (as.special_form) {
-                    case SpecialForm::DEFINE:
-                        return "(define)";
-                    case SpecialForm::SET:
-                        return "(set)";
-                    case SpecialForm::LAMBDA:
-                        return "(lambda)";
-                    case SpecialForm::QUOTE:
-                        return "(quote)";
-                    case SpecialForm::IF:
-                        return "(if)";
-                    case SpecialForm::DO:
-                        return "(do)";
-                    case SpecialForm::WHILE:
-                        return "(while)";
-                    case SpecialForm::AND: return "(and)";
-                    case SpecialForm::OR: return "(or)";
-                }
+                return std::format("({})", spf_to_string(as.special_form));
+
             case ExpressionType::LIST: {
                 std::stringstream ss;
                 ss << "(List: \n";

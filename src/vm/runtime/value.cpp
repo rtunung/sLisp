@@ -1,6 +1,7 @@
 #include "value.hpp"
 
 #include <format>
+#include <sstream>
 
 namespace slisp {
     Closure::~Closure() {
@@ -54,7 +55,7 @@ namespace slisp {
                 return std::format("\"{}\"", *as.string);
 
             case ValueType::Symbol:
-                return *as.symbol;
+                return std::format("'{}", *as.symbol);
 
             case ValueType::Nil:
                 return "nil";
@@ -68,8 +69,23 @@ namespace slisp {
             case ValueType::Code:
                 return "<code chunk>";
 
-            case ValueType::Closure: {
+            case ValueType::Closure:
                 return std::format("<closure; args: {}>", as.closure->num_args);
+
+            case ValueType::List: {
+                std::stringstream ss;
+                ss << "'(";
+                bool first = true;
+                for (const auto &val : *as.list) {
+                    if (first) {
+                        ss << val->to_string();
+                        first = false;
+                    }
+                    else
+                        ss << " " << val->to_string();
+                }
+                ss << ")";
+                return ss.str();
             }
 
             default:

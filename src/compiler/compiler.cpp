@@ -72,7 +72,7 @@ namespace slisp {
             }
 
             default:
-                throw CompilerError("Unknown expression type");
+                throw CompilerError(std::format("Unknown expression type at {}:{}", expr.position.line, expr.position.column));
         }
 
         return code;
@@ -333,6 +333,15 @@ namespace slisp {
                 return code;
             }
 
+            case SpecialForm::QUOTE: {
+                if (args.size() != 1)
+                    throw CompilerError("The 'quote' special form requires exactly one argument");
+
+                const auto quoted_val = compile_ast_to_value(*args[0], gc);
+                code.append_range(emit_push_constant(quoted_val, constants));
+                return code;
+            }
+
             default: {
                 throw CompilerError("Special Form not implemented");
             }
@@ -374,6 +383,31 @@ namespace slisp {
         code.append_range(compile_expression(epr, constants, gc));
 
         return code;
+    }
+
+    Value* compile_ast_to_value(const AST &expr, GarbageCollector &gc) {
+
+        switch (expr.type) {
+            case ExpressionType::SYMBOL:
+                return Value::make_symbol(*expr.as.symbol, gc);
+            case ExpressionType::INTEGER:
+                return Value::make_integer(expr.as.integer, gc);
+            case ExpressionType::BOOLEAN:
+                return Value::make_boolean(expr.as.boolean, gc);
+            case ExpressionType::STRING:
+                return Value::make_string(*expr.as.string, gc);
+            case ExpressionType::SPECIAL_FORM:
+                return Value::make_symbol(*expr.as.symbol, gc);
+            case ExpressionType::LIST: {
+                const auto vals = new std::vector<Value*>;
+                for (auto &arg : *expr.as.list) {
+                    vals->push_back(compile_ast_to_value(*arg, gc));
+                }
+                return Value::make_list(vals, gc);
+            }
+        }
+
+        throw CompilerError(std::format("Unknown expression type at {}:{}", expr.position.line, expr.position.column));
     }
 
     std::uint8_t add_constant(Value *value, std::vector<Value *> &constants) {
