@@ -15,7 +15,7 @@
 namespace slisp {
     VM::VM(): global_nil(nullptr), global_env(nullptr) {
         global_nil = Value::make_nil(gc);
-        global_env = Environment::make_environment(gc);
+        global_env = new Environment(nullptr, gc);
         register_builtin_base(*global_env, gc);
         register_basic_io(*global_env, gc);
         register_builtin_debug(*global_env, gc);
@@ -193,8 +193,7 @@ namespace slisp {
                                 func->as.closure->num_args, num_args));
 
                         // TODO: Handle tail call optimization
-                        auto new_env = Environment::make_environment(gc);
-                        new_env->parent = func->as.closure->captured_env;
+                        const auto new_env = new Environment(func->as.closure->captured_env, gc);
                         run_with_env(func->as.closure->code_object, new_env);
                     }
                     break;

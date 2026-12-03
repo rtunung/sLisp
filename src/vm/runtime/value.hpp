@@ -40,9 +40,10 @@ namespace slisp {
     };
 
     struct Value {
+        explicit Value(GarbageCollector &gc);
         ~Value();
 
-        bool marked;
+        bool marked{};
         ValueType type;
         union {
             std::int64_t integer;
@@ -53,7 +54,7 @@ namespace slisp {
             NativeFunction *native_function;
             Chunk *code;
             Closure *closure;
-        } as;
+        } as{};
 
         Value* make_copy();
 

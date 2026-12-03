@@ -9,6 +9,10 @@ namespace slisp {
         // They might still be in use! And the GC will handle it!
     }
 
+    Value::Value(GarbageCollector &gc) : type(ValueType::Nil) {
+        gc.track_value(this);
+    }
+
     Value::~Value() {
         switch (type) {
             case ValueType::Integer:
@@ -103,73 +107,64 @@ namespace slisp {
     }
 
     Value * Value::make_integer(const std::int64_t integer, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Integer;
         val->as.integer = integer;
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_boolean(const bool boolean, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Boolean;
         val->as.boolean = boolean;
-        gc.track_value(val);
         return val;
     }
 
     Value* Value::make_string(const std::string &string, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::String;
         val->as.string = new std::string(string);
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_symbol(const std::string &symbol, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Symbol;
         val->as.symbol = new std::string(symbol);
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_list(std::vector<Value *> *list, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::List;
         val->as.list = list;
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_native_function(NativeFunction *native_function, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Native_Function;
         val->as.native_function = native_function;
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_code_object(Chunk *code_object, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Code;
         val->as.code = code_object;
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_closure(Closure *closure, GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Closure;
         val->as.closure = closure;
-        gc.track_value(val);
         return val;
     }
 
     Value * Value::make_nil(GarbageCollector &gc) {
-        const auto val = new Value();
+        const auto val = new Value(gc);
         val->type = ValueType::Nil;
-        gc.track_value(val);
         return val;
     }
 }

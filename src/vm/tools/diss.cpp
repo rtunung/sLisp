@@ -3,6 +3,7 @@
 #include <sstream>
 
 #include "vm/runtime/opcode.hpp"
+#include "vm/runtime/value.hpp"
 
 namespace slisp {
 

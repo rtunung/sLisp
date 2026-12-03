@@ -3,7 +3,8 @@
 #include <format>
 
 namespace slisp {
-    Environment::Environment() : parent(nullptr) {
+    Environment::Environment(Environment *parent, GarbageCollector &gc) : parent(parent), marked(false) {
+        gc.track_env(this);
     }
 
     Value* Environment::get_value(const std::string &name) {
@@ -15,11 +16,5 @@ namespace slisp {
             return parent->get_value(name);
 
         throw std::runtime_error(std::format("Undefined symbol '{}'", name));
-    }
-
-    Environment* Environment::make_environment(GarbageCollector &gc) {
-        auto env = new Environment();
-        gc.track_env(env);
-        return env;
     }
 }

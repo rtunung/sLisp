@@ -2,13 +2,14 @@
 #include <cstdint>
 #include <vector>
 
-#include "value.hpp"
-
 namespace slisp {
 
     struct Value;
+    class GarbageCollector;
 
     struct Chunk {
+        explicit Chunk(GarbageCollector &gc);
+
         bool marked;
         std::vector<std::uint8_t> code;
         std::vector<Value*> constants;

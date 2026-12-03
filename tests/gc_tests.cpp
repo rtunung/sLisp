@@ -38,9 +38,8 @@ TEST_CASE("Basic Garbage Collection", "[gc]") {
     SECTION("Keep Environment") {
         GarbageCollector gc;
 
-        auto global_env = Environment::make_environment(gc);
-        auto child_env = Environment::make_environment(gc);
-        child_env->parent = global_env;
+        auto global_env = new Environment(nullptr, gc);
+        auto child_env = new Environment(global_env, gc);
 
         auto global_val = Value::make_nil(gc);
         global_env->symbols["a"] = global_val;
@@ -64,8 +63,7 @@ TEST_CASE("Basic Garbage Collection", "[gc]") {
     SECTION("Keep root chunk constants") {
         GarbageCollector gc;
 
-        auto chunk = new Chunk();
-        gc.track_chunk(chunk);
+        auto chunk = new Chunk(gc);
         chunk->constants.push_back(Value::make_nil(gc));
         chunk->constants.push_back(Value::make_nil(gc));
         chunk->constants.push_back(Value::make_nil(gc));
@@ -100,7 +98,7 @@ TEST_CASE("Basic Garbage Collection", "[gc]") {
         GarbageCollector gc;
 
         auto closure = new Closure();
-        closure->captured_env = Environment::make_environment(gc);
+        closure->captured_env = new Environment(nullptr, gc);
         closure->captured_env->symbols["a"] = Value::make_nil(gc);
         closure->captured_env->symbols["b"] = Value::make_nil(gc);
         closure->captured_env->symbols["c"] = Value::make_nil(gc);

@@ -10,14 +10,12 @@ namespace slisp {
     class GarbageCollector;
 
     struct Environment {
-        Environment();
+        Environment(Environment *parent, GarbageCollector &gc);
 
         std::unordered_map<std::string, Value*> symbols;
         Environment *parent;
         bool marked;
 
         Value* get_value(const std::string& name);
-
-        static Environment* make_environment(GarbageCollector& gc);
     };
 }

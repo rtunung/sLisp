@@ -6,6 +6,7 @@
 #include <span>
 
 #include "vm/runtime/opcode.hpp"
+#include "vm/runtime/value.hpp"
 
 namespace slisp {
     static std::array<std::uint8_t, 2> emit_push_constant(Value *value, std::vector<Value*> &constants) {
@@ -35,9 +36,7 @@ namespace slisp {
     }
 
     Chunk* compile(const AST &ast, GarbageCollector &gc) {
-        const auto chunk = new Chunk();
-        chunk->marked = false;
-        gc.track_chunk(chunk);
+        const auto chunk = new Chunk(gc);
 
         chunk->code = compile_expression(ast, chunk->constants, gc);
         return chunk;
@@ -193,9 +192,7 @@ namespace slisp {
                         throw CompilerError("The 'define' special form for functions requires a list of parameters for the second argument");
 
 
-                    auto *lambda_code = new Chunk();
-                    lambda_code->marked = false;
-                    gc.track_chunk(lambda_code);
+                    auto *lambda_code = new Chunk(gc);
                     const auto num_args = args[1]->as.list->size();
 
                     lambda_code->code.append_range(compile_lambda(*args[1]->as.list, *args[2], lambda_code->constants, gc));
@@ -264,9 +261,7 @@ namespace slisp {
                 if (argument_list->type != ExpressionType::LIST)
                     throw CompilerError("The first argument for 'lambda' needs to be a list of symbols.");
 
-                auto *lambda_code = new Chunk();
-                lambda_code->marked = false;
-                gc.track_chunk(lambda_code);
+                auto *lambda_code = new Chunk(gc);
                 const auto num_args = argument_list->as.list->size();
 
                 lambda_code->code.append_range(compile_lambda(*argument_list->as.list, *args[1], lambda_code->constants,gc));
