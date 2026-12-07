@@ -33,7 +33,7 @@ add_executable(sLisp
 
 target_link_libraries(sLisp PRIVATE sLispLib)
 
-option(USE_ASAN "Enable AddressSanitizer" ON)
+option(USE_ASAN "Enable AddressSanitizer" OFF)
 if(USE_ASAN)
     message(STATUS "AddressSanitizer enabled")
     add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
