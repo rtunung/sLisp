@@ -85,7 +85,7 @@ namespace slisp {
                 throw std::runtime_error("'cons' expects a list as the second argument");
 
             const auto result = new std::vector(*args[1]->as.list);
-            result->push_back(args[0]);
+            result->insert(result->begin(), args[0]);
 
             return Value::make_list(result, gc);
         });
