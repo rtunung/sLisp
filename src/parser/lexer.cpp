@@ -70,9 +70,22 @@ namespace slisp {
     Lexer::Lexer(const std::string_view input) : text(input), current_char_offset(0), current_position({1, 1}) {}
 
     Token Lexer::next() {
-        // Skip White spaces
-        while (std::isspace(current_char()))
-            advance();
+        auto skipping = true;
+        while (skipping) {
+            skipping = false;
+
+            // Skip white spaces
+            while (std::isspace(current_char()))
+                advance();
+
+            // Skip comments
+            if (current_char() == ';') {
+                while (current_char() != '\n' && current_char() != '\0')
+                    advance();
+                skipping = true;
+            }
+        }
+
 
         Token token{};
 
