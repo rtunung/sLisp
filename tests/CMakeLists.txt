@@ -12,6 +12,7 @@ add_executable(sLispTests
         lexer_tests.cpp
         special_form_tests.cpp
         math_tests.cpp
+        list_builtin_tests.cpp
         util/util.cpp
         util/util.hpp
         gc_tests.cpp

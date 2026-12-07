@@ -7,3 +7,5 @@
 using namespace slisp;
 
 int eval_int(VM& vm, const std::string& source);
+
+std::string eval_str(VM& vm, const std::string& source);
