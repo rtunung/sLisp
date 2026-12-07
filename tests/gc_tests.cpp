@@ -72,9 +72,9 @@ TEST_CASE("Basic Garbage Collection", "[gc]") {
             Value::make_nil(gc);
         }
 
-        CHECK(gc.get_num_objects() == 13);
+        CHECK(gc.get_num_objects() == 14);
         gc.collect({}, empty_env, chunk);
-        CHECK(gc.get_num_objects() == 3);
+        CHECK(gc.get_num_objects() == 4);
         gc.collect({}, empty_env, nullptr);
         CHECK(gc.get_num_objects() == 0);
     }

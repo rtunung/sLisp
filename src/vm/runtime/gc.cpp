@@ -27,7 +27,7 @@ void slisp::GarbageCollector::track_chunk(Chunk *chunk) {
 }
 
 std::size_t slisp::GarbageCollector::get_num_objects() const {
-    return tracked_environments.size() + tracked_values.size();
+    return tracked_environments.size() + tracked_values.size() + tracked_chunks.size();
 }
 
 void slisp::GarbageCollector::mark(const std::span<Value*> stack, const std::unordered_set<Environment*> &active_envs, Chunk *root_chunk) {
