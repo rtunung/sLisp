@@ -27,7 +27,7 @@ namespace slisp {
         std::vector<Environment*> tracked_environments;
         std::vector<Chunk*> tracked_chunks;
 
-        void mark(std::span<Value*> stack, std::unordered_set<Environment*> &active_envs, Chunk *root_chunk);
+        void mark(std::span<Value*> stack, const std::unordered_set<Environment*> &active_envs, Chunk *root_chunk);
         void mark_value(Value *value);
         void mark_environment(Environment *env);
         void mark_chunk(Chunk *chunk);

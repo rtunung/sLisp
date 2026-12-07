@@ -6,7 +6,7 @@ slisp::GarbageCollector::~GarbageCollector() {
     sweep_all();
 }
 
-void slisp::GarbageCollector::collect(std::span<Value*> stack, std::unordered_set<Environment*> &active_envs, Chunk *current_chunk) {
+void slisp::GarbageCollector::collect(const std::span<Value*> stack, std::unordered_set<Environment*> &active_envs, Chunk *current_chunk) {
     mark(stack, active_envs, current_chunk);
     sweep();
 }
@@ -30,7 +30,7 @@ std::size_t slisp::GarbageCollector::get_num_objects() const {
     return tracked_environments.size() + tracked_values.size();
 }
 
-void slisp::GarbageCollector::mark(const std::span<Value*> stack, std::unordered_set<Environment*> &active_envs, Chunk *root_chunk) {
+void slisp::GarbageCollector::mark(const std::span<Value*> stack, const std::unordered_set<Environment*> &active_envs, Chunk *root_chunk) {
     for (const auto &val: stack) {
         mark_value(val);
     }
@@ -44,17 +44,15 @@ void slisp::GarbageCollector::mark(const std::span<Value*> stack, std::unordered
 }
 
 void slisp::GarbageCollector::mark_value(Value *value) {
-
     if (value->marked)
         return;
 
     switch (value->type) {
-        case ValueType::List: {
+        case ValueType::List:
             for (const auto &val : *value->as.list) {
                 mark_value(val);
             }
             break;
-        }
 
         case ValueType::Closure:
             mark_environment(value->as.closure->captured_env);
@@ -73,7 +71,6 @@ void slisp::GarbageCollector::mark_value(Value *value) {
 }
 
 void slisp::GarbageCollector::mark_environment(Environment *env) {
-
     if (env->marked)
         return;
     env->marked = true;
@@ -89,12 +86,11 @@ void slisp::GarbageCollector::mark_environment(Environment *env) {
 void slisp::GarbageCollector::mark_chunk(Chunk *chunk) {
     if (chunk == nullptr || chunk->marked)
         return;
+    chunk->marked = true;
 
     for (const auto &val: chunk->constants) {
         mark_value(val);
     }
-
-    chunk->marked = true;
 }
 
 void slisp::GarbageCollector::sweep() {
